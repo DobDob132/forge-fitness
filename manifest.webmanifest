@@ -5,8 +5,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101512",
-  "theme_color": "#101512",
+  "background_color": "#251c2a",
+  "theme_color": "#251c2a",
   "lang": "de",
   "description": "Dein Training und Fortschritt – privat und auch offline.",
   "icons": [

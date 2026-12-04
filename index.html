@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101512">
+<meta name="theme-color" content="#251c2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FORGE">
@@ -11,7 +11,7 @@
 <script src="vendor/chart.umd.js"></script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/account.css">
-<link rel="stylesheet" href="css/human.css">
+<link rel="stylesheet" href="css/afterglow.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,67 +22,55 @@
     <div class="brand">FORGE<small>BUILD. TRAIN. PROGRESS.</small></div>
     <div style="display:flex; gap:8px;">
         <span class="cloud-state" id="cloudStatus" role="status">Konto wird geladen …</span>
-        <button class="icon" type="button" data-share-app aria-label="FORGE teilen" title="FORGE teilen">↗</button>
-        <button class="icon" id="accountButton" aria-label="Konto" title="Konto">👤</button>
-        <button class="icon" onclick="open1RM()">🏋️</button>
-        <button class="icon" onclick="openSettings()">⚙️</button>
+        <button class="icon" type="button" data-share-app aria-label="FORGE teilen" title="FORGE teilen"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 16V3m-5 5 5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+        <button class="icon" id="accountButton" aria-label="Konto" title="Konto"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button>
+        <button class="icon" onclick="open1RM()" aria-label="1RM Rechner" title="1RM Rechner"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M8 12h8M3 8v8m4-10v12m10-12v12m4-10v8M3 12h4m10 0h4"/></svg></button>
+        <button class="icon" onclick="openSettings()" aria-label="Einstellungen" title="Einstellungen"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 3-1 3-3 1-2 4 2 2v3l3 2 1 3h6l1-3 3-2v-3l2-2-2-4-3-1-1-3Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
 </header>
-<nav class="nav" id="nav">
-<button class="active" onclick="show('home',this)"><span>🏠</span><span>Home</span></button>
-<button onclick="show('plan',this)"><span>📅</span><span>Woche</span></button>
-<button onclick="show('plans',this)"><span>📚</span><span>Pläne</span></button>
-<button onclick="show('progress',this)"><span>📈</span><span>Statistik</span></button>
-<button onclick="show('trophies',this)"><span>🏆</span><span>Trophäen</span></button>
-<button onclick="show('friends',this)"><span>👥</span><span>Freunde</span></button>
-</nav>
+<aside class="app-sidebar"><a class="sidebar-brand" href="#" onclick="show('home',document.querySelector('#nav button'));return false" aria-label="FORGE Startseite">FORGE<span></span></a><nav class="nav" id="nav" aria-label="Hauptnavigation"><button class="active" onclick="show('home',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Heute</span></button><button onclick="show('plan',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3"/></svg><span>Meine Woche</span></button><button onclick="show('plans',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m3 7 9-4 9 4-9 4Zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg><span>Pläne</span></button><button onclick="show('progress',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 20v-6m5 6V9m5 11V4m5 16v-9"/></svg><span>Fortschritt</span></button><button onclick="show('trophies',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M8 3h8v6a4 4 0 0 1-8 0Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7 0v-3h6v3"/></svg><span>Erfolge</span></button><button onclick="show('friends',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Freunde</span></button></nav><p class="sidebar-note">Dein Training.<br>In deinem Tempo.<span class="sidebar-wave" aria-hidden="true"></span></p></aside>
 
 <!-- HOME -->
 <section id="home">
-<div class="home-welcome">
-    <div><h1 id="homeGreeting">Schön, dass du da bist.</h1><p>Dein Training. In deinem Tempo.</p></div>
-    <div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M16 3v3m0 20v3M3 16h3m20 0h3M7 7l2 2m14 14 2 2M7 25l2-2M23 9l2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-</div>
 <div class="card resume-card hidden" id="resumeWorkoutCard">
-    <div><div class="eyebrow">Gespeichertes Training</div><b id="resumeWorkoutText">Training fortsetzen</b></div>
-    <div class="row"><button class="btn" onclick="resumeWorkout()">FORTSETZEN</button><button class="btn secondary" onclick="discardWorkout()">Verwerfen</button></div>
+ <div><div class="eyebrow">Gespeichertes Training</div><b id="resumeWorkoutText">Training fortsetzen</b></div>
+ <div class="row"><button class="btn" onclick="resumeWorkout()">FORTSETZEN</button><button class="btn secondary" onclick="discardWorkout()">Verwerfen</button></div>
 </div>
 <div class="grid home-grid">
-    <div class="card hero home-hero">
-        <div class="hero-copy">
-            <div class="hero-kicker">Ein Moment für dich</div>
-            <h2 class="hero-message" id="homeHeroMessage">Kleine Schritte.<br>Dein Fortschritt.</h2>
-            <div class="eyebrow" id="todayLabel"></div>
-            <div class="title" id="todayTitle"></div><div class="sub" id="todaySub"></div>
-            <div class="home-actions"><button class="btn" id="homeStartWorkout" onclick="startWorkoutFlow()">TRAINING STARTEN</button><button class="btn secondary" onclick="openActivityModal()">Freies Training</button></div>
-        </div>
-        <img class="hero-art" id="homeHeroArt" src="assets/illustrations/training.svg" width="560" height="400" alt="Illustration: entspanntes Training mit einer Kurzhantel">
-    </div>
-    <div class="card weekly-goal home-goal" id="weeklyGoalCard">
-        <div>
-            <div class="row between"><div><div class="eyebrow">Deine Woche</div><b id="weeklyGoalText">0 von 3 Trainings</b></div><span class="goal-percent" id="weeklyGoalPercent">0%</span></div>
-            <div class="progressbar"><i id="weeklyGoalBar"></i></div>
-        </div>
-        <div><div class="week-pips" id="weekPips" aria-label="Deine Trainingswoche"></div><p class="goal-caption" id="homeGoalCaption">Jede Einheit zählt. Auch in deinem Tempo.</p></div>
-    </div>
-    <div class="card home-overview"><div class="eyebrow">Dein Überblick</div><div class="stats" style="margin-top:14px"><div class="stat"><b id="streak">0</b><span>🔥 Streak</span></div><div class="stat"><b id="sessions">0</b><span>Trainings</span></div><div class="stat"><b id="sets">0</b><span>Sätze</span></div><div class="stat"><b id="minutes">0</b><span>Minuten</span></div><div class="stat"><b id="calories">0</b><span>kcal geschätzt</span></div><div class="stat"><b id="records">0</b><span>Rekorde</span></div></div></div>
-    <div class="home-insights">
-        <div class="card insight-card">
-            <img src="assets/illustrations/recovery.svg" width="240" height="180" alt="" loading="lazy">
-            <div><h2>Auch Pausen bringen dich weiter.</h2><p>Durchatmen, erholen, wieder loslegen. Dein Plan lässt dir Raum dafür.</p><button class="text-action" onclick="show('plan',document.querySelectorAll('#nav button')[1])">Meine Woche ansehen <span aria-hidden="true">→</span></button></div>
-        </div>
-        <div class="card insight-card">
-            <img src="assets/illustrations/together.svg" width="240" height="180" alt="" loading="lazy">
-            <div><h2>Zusammen geht's leichter.</h2><p>Teile kleine Erfolge und bleibt gemeinsam dran.</p><button class="text-action" onclick="show('friends',document.querySelectorAll('#nav button')[5])">Zu deinen Freunden <span aria-hidden="true">→</span></button></div>
-        </div>
-    </div>
-    <div class="card week"><div class="week-heading"><h2 class="section-title">Diese Woche</h2><button class="text-action" onclick="show('plan',document.querySelectorAll('#nav button')[1])">Plan ansehen <span aria-hidden="true">→</span></button></div><div id="weekList"></div></div>
-    <div class="card" id="activityTemplatesCard" style="display:none"><div class="section-title">⚡ Deine Vorlagen</div><div class="activity-types" id="activityTemplateShortcuts"></div></div>
+ <div class="card hero home-hero">
+  <img class="hero-art" id="homeHeroArt" src="assets/afterglow/hero.jpg" width="1600" height="900" fetchpriority="high" alt="Entspannt nach dem Training im warmen Abendlicht">
+  <div class="hero-copy">
+   <div class="hero-intro"><h1 id="homeGreeting">Schön, dass du da bist.</h1><p class="hero-message" id="homeHeroMessage">Bewegung, die dir guttut. Für mehr Kraft, Energie und Wohlbefinden in deinem Alltag.</p></div>
+   <div class="hero-workout">
+    <div class="eyebrow" id="todayLabel"></div>
+    <div class="hero-workout-title"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M8 12h8M3 8v8m4-10v12m10-12v12m4-10v8M3 12h4m10 0h4"/></svg><h2 class="title" id="todayTitle"></h2></div><p class="sub" id="todaySub"></p>
+    <div class="home-actions"><button class="btn" id="homeStartWorkout" onclick="startWorkoutFlow()">Training starten</button><button class="btn secondary" onclick="openActivityModal()">Freie Aktivität</button></div>
+   </div>
+  </div>
+ </div>
+ <div class="card weekly-goal home-goal" id="weeklyGoalCard">
+  <div class="home-card-heading"><h2>Deine Woche</h2><button class="icon subtle" onclick="show('plan',document.querySelectorAll('#nav button')[1])" aria-label="Meine Woche ansehen"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+  <div class="row between"><b id="weeklyGoalText">0 von 3 Trainings</b><span class="goal-percent" id="weeklyGoalPercent">0%</span></div>
+  <div class="progressbar"><i id="weeklyGoalBar"></i></div>
+  <div class="week-pips" id="weekPips" role="list" aria-label="Deine Trainingswoche"></div><p class="goal-caption" id="homeGoalCaption">Jede Einheit zählt. Auch in deinem Tempo.</p>
+ </div>
+ <div class="card home-activity">
+  <div class="home-card-heading"><h2>Deine Aktivität</h2><span class="activity-total" id="homeActivityTotal">0 Minuten</span></div>
+  <div class="activity-chart" id="homeActivityChart"></div><p class="goal-caption" id="homeActivityCaption">Deine Trainingsminuten in dieser Woche.</p>
+ </div>
+ <div class="card insight-card recovery-card">
+  <img src="assets/afterglow/recovery.jpg" width="1200" height="800" alt="" loading="lazy">
+  <div class="insight-copy"><h2>Zeit zum Durchatmen</h2><p>Auch Pausen bringen dich weiter.</p><button class="btn secondary" onclick="show('plan',document.querySelectorAll('#nav button')[1])">Pausen im Plan <svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 3C9 2 2 10 5 17s15 3 15-14ZM5 20l10-11"/></svg></button></div>
+ </div>
+ <div class="card insight-card together-card">
+  <img src="assets/afterglow/together.jpg" width="1200" height="800" alt="" loading="lazy">
+  <div class="insight-copy"><h2><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg> Gemeinsam dranbleiben</h2><p>Teile kleine Erfolge und bleibt gemeinsam dran.</p><button class="btn" onclick="show('friends',document.querySelectorAll('#nav button')[5])">Zu deinen Freunden <svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
+ </div>
+ <details class="card home-overview"><summary>Dein Überblick<span aria-hidden="true">+</span></summary><div class="stats" style="margin-top:14px"><div class="stat"><b id="streak">0</b><span>🔥 Streak</span></div><div class="stat"><b id="sessions">0</b><span>Trainings</span></div><div class="stat"><b id="sets">0</b><span>Sätze</span></div><div class="stat"><b id="minutes">0</b><span>Minuten</span></div><div class="stat"><b id="calories">0</b><span>kcal geschätzt</span></div><div class="stat"><b id="records">0</b><span>Rekorde</span></div></div></details>
+ <div class="card week"><div class="week-heading"><h2 class="section-title">Diese Woche</h2><button class="text-action" onclick="show('plan',document.querySelectorAll('#nav button')[1])">Plan ansehen <svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div><div id="weekList"></div></div>
+ <div class="card" id="activityTemplatesCard" style="display:none"><div class="section-title">⚡ Deine Vorlagen</div><div class="activity-types" id="activityTemplateShortcuts"></div></div>
 </div>
-<div class="xp-banner home-level">
-    <div class="lvl-badge" id="levelBadge">1</div>
-    <div class="level-copy"><div class="level-label"><span>Level <span id="levelText">1</span></span><span><span id="xpText">0</span> / <span id="nextXpText">1000</span> XP</span></div><div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div></div>
-</div>
+<div class="xp-banner home-level"><div class="lvl-badge" id="levelBadge">1</div><div class="level-copy"><div class="level-label"><span>Level <span id="levelText">1</span></span><span><span id="xpText">0</span> / <span id="nextXpText">1000</span> XP</span></div><div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div></div></div>
 </section>
 
 <!-- FREUNDE & CHALLENGES -->
@@ -464,7 +452,7 @@
 
 <!-- Settings -->
 <div class="modal" id="settingsModal"><div class="card settings-card">
-<div class="settings-head"><div><div class="section-title">⚙️ Einstellungen</div><button class="settings-version-badge" type="button" onclick="openReleaseNotes()">FORGE 1.13.0 · Updateinfos</button></div><div class="settings-head-actions"><span class="settings-unsaved hidden" id="settingsUnsaved">Nicht gespeichert</span><button class="icon" id="settingsSearchToggle" type="button" onclick="toggleSettingsSearch()" aria-label="Einstellungen durchsuchen" aria-expanded="false">🔎</button><button class="icon" onclick="closeSettings()">✕</button></div></div>
+<div class="settings-head"><div><div class="section-title">⚙️ Einstellungen</div><button class="settings-version-badge" type="button" onclick="openReleaseNotes()">FORGE 1.14.0 · Updateinfos</button></div><div class="settings-head-actions"><span class="settings-unsaved hidden" id="settingsUnsaved">Nicht gespeichert</span><button class="icon" id="settingsSearchToggle" type="button" onclick="toggleSettingsSearch()" aria-label="Einstellungen durchsuchen" aria-expanded="false">🔎</button><button class="icon" onclick="closeSettings()">✕</button></div></div>
 <label class="settings-search hidden" id="settingsSearchWrap"><span>🔎 Einstellungen durchsuchen</span><div class="settings-search-field"><input class="input" id="settingsSearch" type="search" placeholder="z. B. Vibration, Pause oder Gewicht" oninput="searchSettings(this.value)"><button class="icon" type="button" onclick="toggleSettingsSearch(false)" aria-label="Suche schließen">✕</button></div></label>
 <div class="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
  <button type="button" class="active" data-settings-tab="general" onclick="openSettingsTab('general')">Allgemein</button>
@@ -529,7 +517,7 @@
 </section>
 
 <section class="settings-panel hidden" data-settings-panel="data">
- <div class="version-card"><span>Installierte Version</span><strong>FORGE 1.13.0</strong><button class="btn secondary" type="button" onclick="openReleaseNotes()">Updateinfos ansehen</button></div>
+ <div class="version-card"><span>Installierte Version</span><strong>FORGE 1.14.0</strong><button class="btn secondary" type="button" onclick="openReleaseNotes()">Updateinfos ansehen</button></div>
  <div class="setting-group-title">Sicherung &amp; Daten</div>
  <p class="account-note">Exportiere eine Sicherung, importiere vorhandene Daten oder lösche deine Trainingsdaten.</p>
  <div class="controls"><button class="btn secondary" onclick="exportData()">💾 Export</button><button class="btn secondary" onclick="importData()">📥 Import</button><button class="btn danger" onclick="resetData()">Daten löschen</button></div>
@@ -547,7 +535,7 @@
 <div id="accountGate" class="account-gate">
  <div class="card account-panel">
   <div class="brand">FORGE<small>BUILD. TRAIN. PROGRESS.</small></div>
-  <img class="welcome-art" src="assets/illustrations/training.svg" width="560" height="400" alt="" aria-hidden="true">
+  <img class="welcome-art" src="assets/afterglow/hero.jpg" width="1600" height="900" alt="" aria-hidden="true">
   <h1 id="authTitle">Willkommen bei FORGE</h1>
   <p class="sub">Dein Training. Dein Fortschritt. Auf deinen Geräten.</p>
   <div class="account-tabs" role="tablist" aria-label="Konto">

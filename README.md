@@ -37,9 +37,9 @@ Der Wochenrückblick im Challenge-Reiter zählt laufende und in dieser Woche bee
 
 ## Training und Darstellung
 
-Die Startseite verwendet eine wärmere dunkle Farbpalette mit Salbeigrün und Apricot, eigene lokale Trainingsillustrationen und eine tageszeitabhängige Begrüßung. Die Wochenpunkte zeigen gespeicherte Trainings und geplante Pausentage; der aktuelle Tag ist umrandet. Auch Anmeldung und Freunde erhalten passende Illustrationen. Die neuen Texte sind auf Deutsch, Englisch und Griechisch verfügbar.
+Die Startseite folgt dem gewählten Entwurf „Afterglow 03C“: warme Pflaumen- und Koralltöne, große lokal gespeicherte Fotos und eine kompakte Trainingskarte. Am Desktop steht die Navigation seitlich, am Handy bleibt sie am unteren Rand erreichbar. Wochenpunkte zeigen gespeicherte Trainings und geplante Pausentage; der aktuelle Tag ist umrandet. Die Aktivitätsgrafik zeigt die tatsächlich gespeicherten Trainingsminuten der aktuellen Kalenderwoche, bei einer leeren Woche echte Nullwerte. Die Übersicht mit weiteren Kennzahlen lässt sich aufklappen. Auch Anmeldung, Freunde, Einstellungen und Trainingsansicht sind farblich abgestimmt. Die Texte sind auf Deutsch, Englisch und Griechisch verfügbar.
 
-Sanfte Einblendungen und Rückmeldungen auf Schaltflächen berücksichtigen die Systemeinstellung „Bewegung reduzieren“. Alle Illustrationen gehören zum Offline-Paket. Die Gestaltung liegt in `css/human.css`, die zusätzliche Startseitenanzeige in `js/welcome.js`.
+Sanfte Einblendungen, animierte Fortschrittsanzeigen und Rückmeldungen auf Schaltflächen berücksichtigen die Systemeinstellung „Bewegung reduzieren“. Alle drei KI-generierten Fotos gehören zum Offline-Paket; zusammen benötigen sie rund 565 KB. Die Gestaltung liegt in `css/afterglow.css`, die zusätzliche Startseitenanzeige in `js/welcome.js`. Die Bilder unter `assets/afterglow/` werden auch im Anmeldebildschirm und bei Freunden verwendet.
 
 - Freie Aktivitäten können als Vorlagen gespeichert und direkt von der Startseite aus wieder geöffnet werden. Die Vorlage enthält Art, Dauer, Distanz, Belastung und Notiz.
 - Eine Belastungsskala von 1 bis 10 verfeinert nach dem Training die Kalorien-Schätzung. Diese bleibt ein Schätzwert, keine Messung.
@@ -56,6 +56,13 @@ Sanfte Einblendungen und Rückmeldungen auf Schaltflächen berücksichtigen die 
 - Das Wochenziel ist zwischen 1 und 14 Trainings einstellbar und wird auf der Startseite angezeigt.
 - Gewichte lassen sich in den Einstellungen zwischen kg und lb umschalten. Gespeichert wird intern weiterhin in kg, damit beim Wechsel keine Trainingsdaten verfälscht werden.
 - Auf Handys bleibt die Hauptnavigation erreichbar am unteren Bildschirmrand.
+
+## Version 1.14.0
+
+- Afterglow 03C mit großen Fotos, warmen Farben und kompakter Trainingskarte umgesetzt.
+- Seitliche Navigation am Desktop und erreichbare Navigation am Handy.
+- Aktivitätsgrafik aus echten gespeicherten Trainingsminuten; leere Wochen zeigen Nullwerte.
+- Sanfte Animationen mit reduzierter Bewegung und optimierte, offline verfügbare Bilder.
 
 ## Version 1.13.0
 

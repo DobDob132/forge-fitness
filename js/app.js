@@ -20,8 +20,8 @@ function renderHome(){
     document.getElementById("todayTitle").textContent=I18n.translate(d.focus);
     document.getElementById("todaySub").textContent=I18n.translate(d.ex.length?`${d.ex.reduce((a,e)=>a+(Number(e[1])||1),0)} Sätze`:"Heute ist Zeit zum Erholen. Du entscheidest, was dir guttut.");
     const startButton=document.getElementById('homeStartWorkout');
-    if(d.ex.length){startButton.textContent=I18n.translate('TRAINING STARTEN');startButton.onclick=()=>startWorkoutFlow();}
-    else{startButton.textContent=I18n.translate('TRAINING AUSWÄHLEN');startButton.onclick=openRestDayWorkoutPicker;}
+    if(d.ex.length){startButton.textContent=I18n.translate('Training starten');startButton.onclick=()=>startWorkoutFlow();}
+    else{startButton.textContent=I18n.translate('Training auswählen');startButton.onclick=openRestDayWorkoutPicker;}
     document.getElementById("streak").textContent=streak();
     document.getElementById("sessions").textContent=data.logs.length;
     document.getElementById("sets").textContent=data.logs.reduce((a,l)=>a+(l.sets||0),0);

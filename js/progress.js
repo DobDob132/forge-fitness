@@ -114,7 +114,7 @@ function renderSummaryChart() {
             datasets: [{
                 label: `Volumen (${weightUnit()})`,
                 data: Object.values(volumePerEx).map(v=>toDisplayWeight(v)),
-                backgroundColor: "#ff6b35",
+                backgroundColor: "#ff9d83",
                 borderRadius: 4
             }]
         },
@@ -123,8 +123,8 @@ function renderSummaryChart() {
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                y: { beginAtZero: true, grid: { color: '#252c38' }, ticks: { color: '#8d96a8' } },
-                x: { grid: { display: false }, ticks: { color: '#8d96a8', font: { size: 10 } } }
+                y: { beginAtZero: true, grid: { color: '#644759' }, ticks: { color: '#d0bfc9' } },
+                x: { grid: { display: false }, ticks: { color: '#d0bfc9', font: { size: 10 } } }
             }
         }
     });
@@ -281,8 +281,8 @@ function updateExerciseChart() {
                 {
                     label: `Max Gewicht (${weightUnit()})`,
                     data: maxWeights,
-                    borderColor: '#ff6b35',
-                    backgroundColor: '#ff6b35',
+                    borderColor: '#ff9d83',
+                    backgroundColor: '#ff9d83',
                     yAxisID: 'y'
                 },
                 {
@@ -300,9 +300,9 @@ function updateExerciseChart() {
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             scales: {
-                x: { grid: { color: '#252c38' }, ticks: { color: '#8d96a8' } },
-                y: { type: 'linear', display: true, position: 'left', grid: { color: '#252c38' }, ticks: { color: '#8d96a8' } },
-                y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#8d96a8' } }
+                x: { grid: { color: '#644759' }, ticks: { color: '#d0bfc9' } },
+                y: { type: 'linear', display: true, position: 'left', grid: { color: '#644759' }, ticks: { color: '#d0bfc9' } },
+                y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#d0bfc9' } }
             },
             plugins: {
                 legend: { labels: { color: '#f5f7fb' } }
@@ -374,7 +374,7 @@ function updateBodyChart() {
             datasets: [{
                 label: metric==='weight'?`Gewicht (${weightUnit()})`:document.getElementById("chartBodySelect").options[document.getElementById("chartBodySelect").selectedIndex].text,
                 data: values,
-                borderColor: "#ff6b35",
+                borderColor: "#ff9d83",
                 backgroundColor: 'rgba(255, 107, 53, 0.1)',
                 fill: true,
                 tension: 0.3
@@ -385,8 +385,8 @@ function updateBodyChart() {
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { grid: { color: '#252c38' }, ticks: { color: '#8d96a8' } },
-                y: { grid: { color: '#252c38' }, ticks: { color: '#8d96a8' } }
+                x: { grid: { color: '#644759' }, ticks: { color: '#d0bfc9' } },
+                y: { grid: { color: '#644759' }, ticks: { color: '#d0bfc9' } }
             }
         }
     });

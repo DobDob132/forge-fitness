@@ -108,6 +108,30 @@ const I18n = (() => {
     'Deine Trainingswoche':'Η εβδομάδα προπόνησής σου','Training gespeichert':'Η προπόνηση αποθηκεύτηκε','Pausentag':'Ημέρα ξεκούρασης','Training geplant':'Προγραμματισμένη προπόνηση',
     'Illustration: entspanntes Training mit einer Kurzhantel':'Εικονογράφηση: χαλαρή προπόνηση με αλτήρα','Illustration: eine ruhige Pause zum Durchatmen':'Εικονογράφηση: μια ήρεμη στιγμή ξεκούρασης'
   });
+  Object.assign(en,{
+    'Heute':'Today','Meine Woche':'My week','Fortschritt':'Progress','Erfolge':'Achievements',
+    'FORGE Startseite':'FORGE home','Hauptnavigation':'Main navigation','Dein Training.':'Your training.','In deinem Tempo.':'At your pace.',
+    'Einstellungen':'Settings','1RM Rechner':'1RM calculator','Training starten':'Start workout','Freie Aktivität':'Free activity',
+    'Bewegung, die dir guttut. Für mehr Kraft, Energie und Wohlbefinden in deinem Alltag.':'Movement that feels good. For more strength, energy and wellbeing in everyday life.',
+    'Zeit für dich. Auch ein ruhiger Tag darf Teil deines Plans sein.':'Time for yourself. A quiet day can be part of your plan, too.',
+    'Entspannt nach dem Training im warmen Abendlicht':'Relaxing after exercise in warm evening light',
+    'Deine Aktivität':'Your activity','Deine Trainingsminuten in dieser Woche.':'Your training minutes this week.',
+    'Deine erste gespeicherte Einheit erscheint hier.':'Your first saved session will appear here.',
+    'Trainingsminuten von Montag bis Sonntag':'Training minutes from Monday to Sunday',
+    'Zeit zum Durchatmen':'Time to take a breath','Pausen im Plan':'Rest days in your plan','Gemeinsam dranbleiben':'Keep going together'
+  });
+  Object.assign(el,{
+    'Heute':'Σήμερα','Meine Woche':'Η εβδομάδα μου','Fortschritt':'Πρόοδος','Erfolge':'Επιτεύγματα',
+    'FORGE Startseite':'Αρχική σελίδα FORGE','Hauptnavigation':'Κύρια πλοήγηση','Dein Training.':'Η προπόνησή σου.','In deinem Tempo.':'Στον ρυθμό σου.',
+    'Einstellungen':'Ρυθμίσεις','1RM Rechner':'Υπολογιστής 1RM','Training starten':'Έναρξη προπόνησης','Freie Aktivität':'Ελεύθερη δραστηριότητα',
+    'Bewegung, die dir guttut. Für mehr Kraft, Energie und Wohlbefinden in deinem Alltag.':'Κίνηση που σου κάνει καλό. Για περισσότερη δύναμη, ενέργεια και ευεξία στην καθημερινότητά σου.',
+    'Zeit für dich. Auch ein ruhiger Tag darf Teil deines Plans sein.':'Χρόνος για σένα. Και μια ήρεμη μέρα μπορεί να είναι μέρος του πλάνου σου.',
+    'Entspannt nach dem Training im warmen Abendlicht':'Χαλάρωση μετά την άσκηση στο ζεστό απογευματινό φως',
+    'Deine Aktivität':'Η δραστηριότητά σου','Deine Trainingsminuten in dieser Woche.':'Τα λεπτά προπόνησής σου αυτή την εβδομάδα.',
+    'Deine erste gespeicherte Einheit erscheint hier.':'Η πρώτη αποθηκευμένη προπόνησή σου θα εμφανιστεί εδώ.',
+    'Trainingsminuten von Montag bis Sonntag':'Λεπτά προπόνησης από Δευτέρα έως Κυριακή',
+    'Zeit zum Durchatmen':'Ώρα για μια ανάσα','Pausen im Plan':'Ημέρες ξεκούρασης στο πλάνο','Gemeinsam dranbleiben':'Συνεχίζουμε μαζί'
+  });
   const originals = new WeakMap();
   const attributeOriginals = new WeakMap();
   let observer;
