@@ -34,7 +34,7 @@ function openRestDayWorkoutPicker(){
     const detail=document.createElement('span');detail.textContent=`${day.focus} · ${day.ex.length} Übungen`;
     const action=document.createElement('small');action.textContent='Auswählen →';
     button.append(title,detail,action);
-    button.onclick=()=>{closeRestDayWorkoutPicker();startWorkoutFlow(day);};
+    button.onclick=()=>{closeRestDayWorkoutPicker();ForgeExperience.openWorkoutPreview(day);};
     list.append(button);
   });
   document.getElementById('restDayWorkoutModal').style.display='flex';
@@ -272,7 +272,8 @@ async function finishWorkout(){
   show('complete');
   document.getElementById("completeText").textContent=`${finishedDay.name} · ${finishedDay.focus}`;
   document.getElementById('workoutEffort').value=5;document.getElementById('workoutEffortValue').textContent='5 / 10';
-  document.getElementById("completeStats").innerHTML=`<div class="stat"><b>${state.setsDone}</b><span>Sätze</span></div><div class="stat"><b>${Math.round(mins)}</b><span>Minuten</span></div><div class="stat"><b>${calories}</b><span>kcal geschätzt</span></div><div class="stat"><b>+${Math.max(0,Math.round(state.workoutXp||0))}</b><span>XP</span></div>`;
+  document.getElementById("completeStats").innerHTML=`<div class="stat"><b>${state.setsDone}</b><span>Sätze</span></div><div class="stat"><b>${Math.round(mins)}</b><span>Minuten</span></div><div class="stat"><b>+${Math.max(0,Math.round(state.workoutXp||0))}</b><span>XP</span></div>`;
+  globalThis.ForgeExperience?.renderCompletion(completedWorkoutLog);
   state.day=null;state.finishing=false;
   
   setTimeout(renderSummaryChart, 100);
@@ -284,10 +285,12 @@ async function updateWorkoutEffort(){
   completedWorkoutLog.effort=effort;
   completedWorkoutLog.calories=estimateCalories({activity:'strength',effort,minutes:completedWorkoutLog.minutes});
   completedWorkoutLog.entries=distributeCalories(completedWorkoutLog.entries,completedWorkoutLog.calories);
-  const stats=document.querySelectorAll('#completeStats .stat b');if(stats[2])stats[2].textContent=completedWorkoutLog.calories;
+  globalThis.ForgeExperience?.renderCompletion(completedWorkoutLog);
   await saveData();ForgeSocial.syncProgress();
 }
 
 function saveAndExit(){
-  if(confirm("Training speichern und später fortsetzen?")){const phase=document.getElementById('warmupPhase').classList.contains('hidden')?'lifting':'warmup';clearInterval(state.interval);state.timerEndsAt=0;clearExerciseTimer();snapshotWorkout(phase);releaseWakeLock();showHome();toast('Training gespeichert.');}
+  if(!state.day)return;
+  const phase=document.getElementById('warmupPhase').classList.contains('hidden')?'lifting':'warmup';
+  clearInterval(state.interval);state.timerEndsAt=0;clearExerciseTimer();snapshotWorkout(phase);state.day=null;releaseWakeLock();showHome();toast(I18n.translate('Training gespeichert.'));
 }

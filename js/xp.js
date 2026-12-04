@@ -74,6 +74,8 @@ function renderTrophies() {
     let html = "";
     MILESTONES.forEach(m => {
         let unlocked = data.claimedMilestones.includes(m.id);
+        const filter=globalThis.ForgeExperience?.achievementMode||'all';
+        if((filter==='earned'&&!unlocked)||(filter==='next'&&unlocked))return;
         let current = Math.min(m.req, stats[m.type] || 0);
         let perc = (current / m.req) * 100;
         
@@ -91,7 +93,7 @@ function renderTrophies() {
             </div>
         </div>`;
     });
-    document.getElementById("milestonesList").innerHTML = html;
+    document.getElementById("milestonesList").innerHTML = html||`<p class="journey-empty">${I18n.translate("Hier ist noch Platz für deinen nächsten kleinen Erfolg.")}</p>`;
     const achieved=MILESTONES.filter(m=>data.claimedMilestones.includes(m.id)).length;
     document.getElementById('milestoneCount').textContent=`${achieved} von ${MILESTONES.length} erreicht`;
     

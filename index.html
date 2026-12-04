@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/account.css">
 <link rel="stylesheet" href="css/afterglow.css">
+<link rel="stylesheet" href="css/experience.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,7 +29,7 @@
         <button class="icon" onclick="openSettings()" aria-label="Einstellungen" title="Einstellungen"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 3-1 3-3 1-2 4 2 2v3l3 2 1 3h6l1-3 3-2v-3l2-2-2-4-3-1-1-3Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
 </header>
-<aside class="app-sidebar"><a class="sidebar-brand" href="#" onclick="show('home',document.querySelector('#nav button'));return false" aria-label="FORGE Startseite">FORGE<span></span></a><nav class="nav" id="nav" aria-label="Hauptnavigation"><button class="active" onclick="show('home',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Heute</span></button><button onclick="show('plan',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3"/></svg><span>Meine Woche</span></button><button onclick="show('plans',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m3 7 9-4 9 4-9 4Zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg><span>Pläne</span></button><button onclick="show('progress',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 20v-6m5 6V9m5 11V4m5 16v-9"/></svg><span>Fortschritt</span></button><button onclick="show('trophies',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M8 3h8v6a4 4 0 0 1-8 0Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7 0v-3h6v3"/></svg><span>Erfolge</span></button><button onclick="show('friends',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Freunde</span></button></nav><p class="sidebar-note">Dein Training.<br>In deinem Tempo.<span class="sidebar-wave" aria-hidden="true"></span></p></aside>
+<aside class="app-sidebar"><a class="sidebar-brand" href="#" onclick="ForgeExperience.navigate('home',document.querySelector('#nav button'));return false" aria-label="FORGE Startseite">FORGE<span></span></a><nav class="nav" id="nav" aria-label="Hauptnavigation"><button class="active" data-screen="home" onclick="ForgeExperience.navigate('home',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Heute</span></button><button data-screen="plan" onclick="ForgeExperience.navigate('plan',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3"/></svg><span>Meine Woche</span></button><button data-screen="plans" onclick="ForgeExperience.navigate('plans',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m3 7 9-4 9 4-9 4Zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg><span>Pläne</span></button><button data-screen="progress" onclick="ForgeExperience.navigate('progress',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 20v-6m5 6V9m5 11V4m5 16v-9"/></svg><span>Fortschritt</span></button><button data-screen="trophies" onclick="ForgeExperience.navigate('trophies',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M8 3h8v6a4 4 0 0 1-8 0Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7 0v-3h6v3"/></svg><span>Erfolge</span></button><button data-screen="friends" onclick="ForgeExperience.navigate('friends',this)"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Freunde</span></button></nav><p class="sidebar-note">Dein Training.<br>In deinem Tempo.<span class="sidebar-wave" aria-hidden="true"></span></p></aside>
 
 <!-- HOME -->
 <section id="home">
@@ -44,7 +45,7 @@
    <div class="hero-workout">
     <div class="eyebrow" id="todayLabel"></div>
     <div class="hero-workout-title"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M8 12h8M3 8v8m4-10v12m10-12v12m4-10v8M3 12h4m10 0h4"/></svg><h2 class="title" id="todayTitle"></h2></div><p class="sub" id="todaySub"></p>
-    <div class="home-actions"><button class="btn" id="homeStartWorkout" onclick="startWorkoutFlow()">Training starten</button><button class="btn secondary" onclick="openActivityModal()">Freie Aktivität</button></div>
+    <div class="home-actions"><button class="btn" id="homeStartWorkout" onclick="ForgeExperience.openWorkoutPreview()">Training starten</button><button class="btn secondary" onclick="openActivityModal()">Freie Aktivität</button></div>
    </div>
   </div>
  </div>
@@ -74,18 +75,18 @@
 </section>
 
 <!-- FREUNDE & CHALLENGES -->
-<section id="friends" class="hidden">
+<section id="friends" class="hidden"><header class="journey-page-header"><div><div class="eyebrow">Gemeinsam dranbleiben</div><h1>Mit Menschen, die dich motivieren.</h1><p>Freunde hinzufügen, kleine Erfolge teilen und gemeinsam etwas vorhaben.</p></div><img src="assets/afterglow/together.jpg" width="480" height="300" alt="" loading="lazy"></header>
  <div id="friendsSignedOut" class="card hidden"><div class="section-title">👥 Freunde</div><p class="sub">Melde dich an, um Freunde hinzuzufügen und Challenges zu starten.</p><button class="btn" onclick="ForgeCloud.open()">ANMELDEN</button></div>
  <div id="friendsSignedIn">
   <div class="social-hero card"><div><div class="eyebrow">FORGE Together</div><div class="section-title">Gemeinsam dranbleiben</div><p class="account-note">Freunde sehen nur deinen Benutzernamen und den Fortschritt angenommener Challenges.</p></div><div class="social-counts"><div><b id="friendCount">0</b><span>Freunde</span></div><div><b id="activeChallengeCount">0</b><span>Aktive Challenges</span></div></div></div>
   <div class="social-tabs"><button class="active" id="friendsPeopleTab" onclick="ForgeSocial.switchView('people')">👥 Freunde</button><button id="friendsChallengesTab" onclick="ForgeSocial.switchView('challenges')">⚔️ Challenges</button></div>
   <div class="card social-panel" id="friendsPeoplePanel">
-   <div class="friends-leaderboard-head"><div><div class="section-title">🏅 Rangliste</div><p class="account-note">Dein Level im Vergleich mit deinen Freunden.</p></div><span class="leaderboard-note">Level</span></div>
+   <details class="journey-details"><summary>Freundevergleich ansehen</summary><div class="friends-leaderboard-head"><div><div class="section-title">🏅 Rangliste</div><p class="account-note">Dein Level im Vergleich mit deinen Freunden.</p></div><span class="leaderboard-note">Level</span></div>
    <div class="friend-leaderboard" id="friendLeaderboard"></div>
-   <div class="section-title friends-list-title">👥 Deine Freunde</div>
+   </details><div class="section-title friends-list-title">👥 Deine Freunde</div>
    <p class="account-note">Kontakte sehen nur deinen Benutzernamen. Trainings- und Körperdaten werden nicht geteilt.</p>
-   <h3>Deine Freundschaftseinladung</h3><p class="account-note">Der Einladungslink enthält deinen privaten Freundescode. Teile ihn nur mit Personen, die dich hinzufügen dürfen.</p><code class="friend-code" id="friendCode"></code><div class="account-buttons" style="margin-top:8px"><button class="btn" id="shareFriendLink">🔗 Einladungslink teilen</button><button class="btn secondary" id="copyFriendCode">Code kopieren</button></div>
-   <h3>Freund hinzufügen</h3><label for="friendInput">Freundescode einfügen</label><div class="row"><input class="input" id="friendInput" autocomplete="off" placeholder="Freundescode"><button class="btn" id="friendAdd">Anfragen</button></div>
+   <details class="journey-details"><summary>Eine persönliche Einladung teilen</summary><h3>Deine Freundschaftseinladung</h3><p class="account-note">Der Einladungslink enthält deinen privaten Freundescode. Teile ihn nur mit Personen, die dich hinzufügen dürfen.</p><code class="friend-code" id="friendCode"></code><div class="account-buttons" style="margin-top:8px"><button class="btn" id="shareFriendLink">🔗 Einladungslink teilen</button><button class="btn secondary" id="copyFriendCode">Code kopieren</button></div>
+   </details><h3>Freund hinzufügen</h3><label for="friendInput">Freundescode einfügen</label><div class="row"><input class="input" id="friendInput" autocomplete="off" placeholder="Freundescode"><button class="btn" id="friendAdd">Anfragen</button></div>
    <div id="friendInviteNotice" class="invite-notice hidden" role="status"><b>Einladungslink erkannt</b><span>Prüfe den Freundescode und sende die Anfrage anschließend selbst ab.</span></div>
    <div id="friendsList" style="margin-top:12px"></div><button class="btn secondary" id="friendRefresh" style="margin-top:12px">Aktualisieren</button>
   </div>
@@ -96,7 +97,7 @@
     <label><span>Zielart</span><select class="input" id="challengeMetric"><option value="workouts">Trainings</option><option value="sets">Sätze</option><option value="minutes">Trainingsminuten</option><option value="calories">Kalorien</option><option value="volume">Bewegtes Gewicht</option></select></label>
     <label><span>Laufzeit</span><select class="input" id="challengeDuration"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option></select></label>
     <label><span>Ziel</span><input class="input" id="challengeTarget" type="number" min="1" max="1000000000" value="3" aria-label="Challenge-Ziel"></label>
-    <div class="challenge-presets" id="challengePresets"></div><button class="btn" id="challengeCreate">CHALLENGE SENDEN</button>
+    <div class="challenge-presets" id="challengePresets"></div><button class="btn" id="challengeCreate">Einladung senden</button>
    </div></div>
    <div class="card weekly-recap"><div class="section-title">📅 Wochenrückblick</div><div class="sub">Nur Ergebnisse und Fortschritte eurer angenommenen Challenges.</div><div id="challengeWeeklyRecap" class="recap-grid"></div></div>
    <div class="challenge-filter" id="challengeFilter"><button class="active" data-filter="active">Aktiv</button><button data-filter="invites">Einladungen</button><button data-filter="history">Verlauf</button></div>
@@ -106,14 +107,14 @@
 </section>
 
 <!-- WOCHE (AKTUELLER PLAN) -->
-<section id="plan" class="hidden"><div class="card">
+<section id="plan" class="hidden"><header class="journey-page-header"><div><div class="eyebrow">Deine Woche</div><h1>Ein Plan, der in deinen Alltag passt.</h1><p>Öffne einen Tag, schau dir deine Einheit an und starte, wenn es für dich passt.</p></div><img src="assets/afterglow/recovery.jpg" width="480" height="300" alt="" loading="lazy"></header><div class="card">
     <div class="row between"><div class="section-title" style="margin:0;">Aktueller Plan</div><button class="btn secondary" style="padding:6px 12px; font-size:12px;" onclick="openPlanEditor(data.activePlanId)">✏️ Bearbeiten</button></div>
     <div class="tag" id="activePlanNameTag" style="display:inline-block; margin:10px 0 15px;"></div>
     <div id="fullPlan"></div>
 </div></section>
 
 <!-- PLÄNE VERWALTEN -->
-<section id="plans" class="hidden"><div class="card">
+<section id="plans" class="hidden"><header class="journey-page-header"><div><div class="eyebrow">Deine Pläne</div><h1>Dein Training beginnt mit einer Idee.</h1><p>Gestalte deine Woche selbst oder entdecke einen Plan aus der Community.</p></div><img src="assets/afterglow/hero.jpg" width="480" height="300" alt="" loading="lazy"></header><div class="card">
     <div class="plan-tabs">
         <button class="active" id="tabMyPlans" onclick="switchPlanTab('my')">Meine Pläne</button>
         <button id="tabPublished" onclick="switchPlanTab('published')">🌐 Veröffentlichte Pläne</button>
@@ -122,7 +123,7 @@
     <div id="myPlansList">
         <div class="row" style="margin-bottom:15px; gap:8px;">
             <button class="btn" style="flex:1;" onclick="createNewPlan()">➕ Neuer Plan</button>
-            <button class="btn" style="flex:1; background:linear-gradient(135deg, #a058ff, #58a6ff);" onclick="openKiModal()">🤖 KI-Plan erstellen</button>
+            <button class="btn" style="flex:1;" onclick="openKiModal()">🤖 KI-Plan erstellen</button>
         </div>
         <div id="plansContainer"></div>
     </div>
@@ -141,9 +142,9 @@
 </div></section>
 
 <!-- STATISTIK / FORTSCHRITT -->
-<section id="progress" class="hidden">
-<div class="grid">
-<div class="card chart-card">
+<section id="progress" class="hidden"><header class="journey-page-header"><div><div class="eyebrow">Dein Fortschritt</div><h1>Schau, was du dir schon ermöglicht hast.</h1><p>Einheiten, Bewegung und kleine Erfolge – auf deinem eigenen Weg.</p></div><img src="assets/afterglow/recovery.jpg" width="480" height="300" alt="" loading="lazy"></header><div class="journey-tabs" role="tablist" aria-label="Fortschrittsbereiche"><button class="active" type="button" role="tab" aria-selected="true" data-progress-view="activity" onclick="ForgeExperience.progressView('activity')">Deine Aktivität</button><button type="button" role="tab" aria-selected="false" data-progress-view="exercises" onclick="ForgeExperience.progressView('exercises')">Deine Übungen</button><button type="button" role="tab" aria-selected="false" data-progress-view="measurements" onclick="ForgeExperience.progressView('measurements')">Weitere Messwerte</button></div><div data-progress-panel="activity" id="progressStory" class="card progress-story"><p id="progressStoryText"></p><div class="story-numbers"><div><b id="progressWeekSessions">0</b><span>Einheiten diese Woche</span></div><div><b id="progressWeekMinutes">0</b><span>Minuten diese Woche</span></div><div><b id="progressAllSessions">0</b><span>Gespeicherte Einheiten</span></div></div></div>
+<div class="grid progress-charts">
+<div class="card chart-card hidden" data-progress-panel="exercises">
     <div class="section-title natural-heading">
         <span>📊 Übungs-Verlauf</span>
         <button class="selection-chip" id="exerciseChartPickerButton" type="button" onclick="toggleChartPicker('exercise')">🏋️ <span>Wähle Übung</span> <b>▾</b></button>
@@ -157,9 +158,9 @@
         <div class="picker-options" id="exerciseChartOptions"></div>
     </div>
     <div class="sub" style="margin-bottom:10px;">Verfolge dein Volumen & Maximalgewicht pro Übung.</div>
-    <div class="chart-container"><canvas id="exChart"></canvas></div>
+    <div class="chart-container"><canvas id="exChart"></canvas><p class="chart-empty hidden" id="exerciseChartEmpty">Nach deiner ersten gespeicherten Übung mit Gewicht siehst du hier deinen Verlauf.</p></div>
 </div>
-<div class="card chart-card">
+<div class="card chart-card hidden" data-progress-panel="measurements">
     <div class="section-title natural-heading">
         <span>⚖️ Körperdaten</span>
         <button class="selection-chip" id="bodyChartPickerButton" type="button" onclick="toggleChartPicker('body')">⚖️ <span>Gewicht (kg)</span> <b>▾</b></button>
@@ -177,13 +178,13 @@
         <label class="picker-search"><span>🔎</span><input id="bodyChartSearch" type="search" placeholder="Messwert suchen" oninput="renderChartPicker('body',this.value)"></label>
         <div class="picker-options" id="bodyChartOptions"></div>
     </div>
-    <div class="chart-container"><canvas id="bodyChart"></canvas></div>
+    <div class="chart-container"><canvas id="bodyChart"></canvas><p class="chart-empty hidden" id="bodyChartEmpty">Für diesen Messwert gibt es noch keinen Eintrag. Du kannst ihn freiwillig ergänzen.</p></div>
     <button class="btn" style="width:100%; margin-top:15px;" onclick="openBodyModal()">+ Messung eintragen</button>
 </div>
 </div>
-<div class="card" style="margin-top:18px">
+<div class="card hidden" data-progress-panel="exercises" style="margin-top:18px">
 <div class="section-title">🏅 Persönliche Rekorde</div><div class="sub">Dein bestes geschätztes 1RM pro Übung sowie deine besten Ausdauerwerte.</div><div id="personalRecords" class="records-grid"></div></div>
-<div class="card history-card" style="margin-top:18px"><div class="section-title natural-heading"><span>📜 Trainings-Historie</span><button class="icon-button filter-trigger" id="historyFilterButton" type="button" onclick="toggleHistoryFilter()" aria-label="Trainingshistorie filtern" aria-expanded="false"><span>☷</span><i class="filter-dot hidden"></i></button></div>
+<div class="card history-card" data-progress-panel="activity" style="margin-top:18px"><div class="section-title natural-heading"><span>📜 Trainings-Historie</span><button class="icon-button filter-trigger" id="historyFilterButton" type="button" onclick="toggleHistoryFilter()" aria-label="Trainingshistorie filtern" aria-expanded="false"><span>☷</span><i class="filter-dot hidden"></i></button></div>
 <div class="sub" style="margin-bottom:10px;">Nach Jahr und Monat sortiert.</div>
 <div class="active-filter-chip hidden" id="historyFilterSummary"></div>
 <div class="compact-popover history-filter-popover" id="historyFilterPopover">
@@ -200,7 +201,7 @@
 </section>
 
 <!-- TROPHÄEN & XP -->
-<section id="trophies" class="hidden">
+<section id="trophies" class="hidden"><header class="journey-page-header"><div><div class="eyebrow">Deine Erfolge</div><h1>Kleine Schritte dürfen sichtbar werden.</h1><p>Du musst niemanden einholen. Hier zählt, was du selbst schon geschafft hast.</p></div><img src="assets/afterglow/hero.jpg" width="480" height="300" alt="" loading="lazy"></header><div class="journey-tabs" role="tablist" aria-label="Erfolge filtern"><button class="active" role="tab" aria-selected="true" data-achievement-filter="all" onclick="ForgeExperience.achievementView('all')">Alle Erfolge</button><button role="tab" aria-selected="false" data-achievement-filter="earned" onclick="ForgeExperience.achievementView('earned')">Schon geschafft</button><button role="tab" aria-selected="false" data-achievement-filter="next" onclick="ForgeExperience.achievementView('next')">Noch unterwegs</button></div>
 <div class="grid">
 <div class="card">
     <div class="section-title">
@@ -216,15 +217,15 @@
 
 <!-- WORKOUT -->
 <section id="workout" class="hidden">
-<div class="card bigexercise">
-<div class="eyebrow" id="workDay"></div>
+<div class="card bigexercise session-workspace"><div class="session-scene" aria-hidden="true"></div><div class="session-main">
+<div class="eyebrow" id="workDay"></div><p class="session-cue" id="workoutCue">Ein Satz nach dem anderen. In deinem Tempo.</p>
 <div class="progressbar"><i id="workProgress"></i></div>
 
 <div id="warmupPhase" class="hidden">
     <div class="timer">
         <div class="eyebrow">Aufwärmen vor dem Training</div>
         <div class="time" id="warmupMethodText" style="font-size:35px; margin:20px 0;">Rudern</div>
-        <button class="btn" style="margin-top:15px; width:100%;" onclick="finishWarmup()">AUFWÄRMEN BEENDEN & WEITER</button>
+        <button class="btn" style="margin-top:15px; width:100%;" onclick="finishWarmup()">Bereit für die erste Übung</button>
     </div>
 </div>
 
@@ -236,8 +237,7 @@
     </div>
     <div class="sub" id="workTarget"></div>
     <div class="weight" id="workWeight"></div>
-    <div class="work-suggestion hidden" id="workSuggestion"></div>
-    <div class="exercise-note hidden" id="workNote"></div>
+    <details class="journey-details workout-hints"><summary>Tipps und deine Notiz</summary><div class="work-suggestion hidden" id="workSuggestion"></div><div class="exercise-note hidden" id="workNote"></div></details>
     <div id="setInputs"></div>
     <div class="timer hidden" id="exerciseTimer" style="margin-top:15px;">
         <div class="eyebrow">Übungs-Timer</div>
@@ -248,8 +248,8 @@
         <button class="btn exercise-timer-confirm hidden" id="exerciseTimerConfirm" type="button" onclick="finishSet()">ZEIT BESTÄTIGEN &amp; SATZ ABSCHLIESSEN</button>
     </div>
     <div class="controls" id="setControls">
-    <button class="btn" id="finishSetBtn" onclick="finishSet()">SATZ ABSCHLIESSEN</button>
-    <button class="btn secondary" onclick="skipSet()">ÜBERSPRINGEN</button>
+    <button class="btn" id="finishSetBtn" onclick="finishSet()">Satz speichern & Pause</button>
+    <button class="btn secondary" onclick="skipSet()">Diesen Satz auslassen</button>
     <button class="btn secondary" id="undoBtn" style="display:none; background:#3a1b1c; border-color:#ff7272;" onclick="undoLastSet()">↩️ Zurück</button>
     </div>
 </div>
@@ -261,26 +261,26 @@
         <div class="controls" id="pauseQuickBtns" style="margin:8px 0 4px; gap:4px"></div>
         <div class="time" id="pauseTime">01:15</div>
         <div class="timerbar"><i id="timerBar"></i></div>
-        <button class="btn" style="margin-top:15px; width:100%;" onclick="endPauseEarly()">PAUSE BEENDEN & WEITER</button>
+        <button class="btn" style="margin-top:15px; width:100%;" onclick="endPauseEarly()">Bereit für den nächsten Satz</button>
         <div class="controls"><button class="btn secondary" onclick="adjustTimer(-15)">−15s</button><button class="btn secondary" onclick="toggleTimer()" id="timerBtn">Start</button><button class="btn secondary" onclick="adjustTimer(15)">+15s</button></div>
         <div class="controls" id="pauseUndoContainer" style="margin:10px 0 0;"></div>
     </div>
 </div>
-<div class="row workout-exit" style="justify-content:center; margin-top:20px;"><button class="btn" onclick="finishWorkout()">TRAINING ABSCHLIESSEN</button><button class="btn secondary" onclick="saveAndExit()">Für später speichern</button><button class="btn secondary" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Vollbild</button></div>
-</div>
+<details class="journey-details session-tools"><summary>Training verwalten</summary><div class="row workout-exit" style="justify-content:center; margin-top:20px;"><button class="btn" onclick="finishWorkout()">Training beenden & speichern</button><button class="btn secondary" onclick="saveAndExit()">Später weitermachen</button><button class="btn secondary" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Vollbild</button></div></details>
+</div></div>
 </section>
 
 <!-- COMPLETE -->
 <section id="complete" class="hidden"><div class="card bigexercise" style="padding-bottom:20px;">
     <div class="flame">🏆</div>
-    <h1>TRAINING COMPLETE</h1>
+    <h1 id="completeHeading">Schön, dass du dir Zeit genommen hast.</h1><p class="sub" id="completeNote"></p>
     <div class="sub" id="completeText"></div>
     <div class="stats" id="completeStats" style="margin:22px 0"></div>
-    <div class="effort-panel"><label for="workoutEffort">Wie anstrengend war das Training? <b id="workoutEffortValue">5 / 10</b></label><input id="workoutEffort" type="range" min="1" max="10" value="5" oninput="document.getElementById('workoutEffortValue').textContent=this.value+' / 10'" onchange="updateWorkoutEffort()"><small>Deine Einschätzung verfeinert die Kalorien-Schätzung.</small></div>
-    <div class="chart-container" style="height:200px; margin-bottom:20px;">
+    <div class="effort-panel"><label for="workoutEffort">Wie anstrengend war das Training? <b id="workoutEffortValue">5 / 10</b></label><input id="workoutEffort" type="range" min="1" max="10" value="5" oninput="document.getElementById('workoutEffortValue').textContent=this.value+' / 10'" onchange="updateWorkoutEffort()"><small>So kannst du deine Einheit später besser einordnen.</small></div>
+    <details class="journey-details" ontoggle="if(this.open)renderSummaryChart()"><summary>Deine Einheit im Detail</summary><p class="sub" id="completeEstimate"></p><div class="chart-container" style="height:200px; margin-bottom:20px;">
         <canvas id="workoutSummaryChart"></canvas>
     </div>
-    <button class="btn" onclick="showHome()">ZURÜCK ZU FORGE</button>
+    </details><button class="btn" onclick="showHome()">Zurück zu deinem Tag</button>
 </div></section>
 </div>
 
@@ -288,7 +288,7 @@
 
 <!-- 1RM Calculator Modal -->
 <div class="modal" id="onermModal"><div class="card">
-    <div class="row between"><div class="section-title" style="margin:0;">🏋️ 1RM Rechner</div><button class="icon" onclick="document.getElementById('onermModal').style.display='none'">✕</button></div>
+    <div class="row between"><div class="section-title" style="margin:0;">🏋️ 1RM Rechner</div><button data-dialog-close aria-label="Schließen" class="icon" onclick="document.getElementById('onermModal').style.display='none'">✕</button></div>
     <div class="sub" style="margin-bottom:15px;">Berechne dein geschätztes One Rep Max.</div>
     <div class="inputs">
         <div><label id="rmWeightLabel">Gewicht (kg)</label><input class="input" type="number" step="0.5" id="rm_weight" oninput="calc1RM()"></div>
@@ -304,10 +304,10 @@
 </div></div>
 
 <!-- Plan Editor Modal -->
-<div class="modal" id="planEditModal"><div class="card">
-    <div class="row between"><div class="section-title">✏️ Plan bearbeiten</div><button class="icon" onclick="closePlanEditor()">✕</button></div>
-    <label>Plan Name</label>
-    <input class="input" id="editPlanName" style="margin-bottom:15px;">
+<div class="modal" id="planEditModal"><div class="card plan-editor-card">
+    <div class="row between"><div class="section-title">✏️ Plan bearbeiten</div><button data-dialog-close aria-label="Schließen" class="icon" onclick="closePlanEditor()">✕</button></div>
+    <p class="sub">Plane deine Woche so, dass sie zu deinem Alltag passt. Pausentage dürfen dazugehören.</p><label for="editPlanName">Name deines Plans</label>
+    <input class="input" data-dialog-focus id="editPlanName" style="margin-bottom:15px;">
     
     <div class="plan-tabs" style="margin-bottom:10px;">
         <button onclick="switchEditDay(0)" class="edit-tab-btn active">Mo</button>
@@ -319,18 +319,18 @@
         <button onclick="switchEditDay(6)" class="edit-tab-btn">So</button>
     </div>
     
-    <div id="editDayContainer"></div>
+    <div id="editDayContainer"></div><button class="btn secondary hidden" id="restoreEditExercise" type="button" onclick="undoRemoveEditExercise()">Entfernte Übung zurückholen</button>
     <button class="btn secondary" style="width:100%; margin-top:15px; border-style:dashed;" onclick="addExerciseToEdit()">+ Übung / Cardio hinzufügen</button>
     
     <div class="controls" style="margin-top:25px;">
-        <button class="btn" onclick="savePlanEdit()">PLAN SPEICHERN</button>
-        <button class="btn secondary" onclick="closePlanEditor()">Abbrechen</button>
+        <button class="btn" onclick="savePlanEdit()">Plan speichern</button>
+        <button data-dialog-close aria-label="Schließen" class="btn secondary" onclick="closePlanEditor()">Abbrechen</button>
     </div>
 </div></div>
 
 <!-- KI Plan Generator Modal -->
 <div class="modal" id="kiModal"><div class="card">
-    <div class="row between"><div class="section-title">🤖 KI Plan erstellen</div><button class="icon" onclick="document.getElementById('kiModal').style.display='none'">✕</button></div>
+    <div class="row between"><div class="section-title">🤖 KI Plan erstellen</div><button data-dialog-close aria-label="Schließen" class="icon" onclick="document.getElementById('kiModal').style.display='none'">✕</button></div>
     
     <div id="kiStep1" style="max-height: 70vh; overflow-y: auto; padding-right: 5px;">
         <div class="sub" style="margin-bottom:15px;">Beantworte diese Fragen, um einen perfekten KI-Prompt für z.B. ChatGPT zu generieren.</div>
@@ -391,13 +391,13 @@
         <div class="sub" style="margin-bottom:10px;">2. Füge hier den generierten JSON-Code der KI ein:</div>
         <textarea class="input" id="kiJsonIn" style="height:120px; font-size:11px; margin-bottom:10px;" placeholder='{"name": "...", "days": [...]}'></textarea>
         <button class="btn" style="width:100%;" onclick="saveKiPlan()">PLAN ERSTELLEN</button>
-        <button class="btn secondary" style="width:100%; margin-top:8px;" onclick="document.getElementById('kiModal').style.display='none'">Abbrechen</button>
+        <button data-dialog-close aria-label="Schließen" class="btn secondary" style="width:100%; margin-top:8px;" onclick="document.getElementById('kiModal').style.display='none'">Abbrechen</button>
     </div>
 </div></div>
 
 <!-- Preview Modal -->
 <div class="modal" id="previewModal"><div class="card">
-    <div class="row between"><div class="section-title" id="previewModalTitle">Plan Vorschau</div><button class="icon" onclick="document.getElementById('previewModal').style.display='none'">✕</button></div>
+    <div class="row between"><div class="section-title" id="previewModalTitle">Plan Vorschau</div><button data-dialog-close aria-label="Schließen" class="icon" onclick="document.getElementById('previewModal').style.display='none'">✕</button></div>
     <div id="previewModalBody" style="margin-top:10px; max-height: 60vh; overflow-y:auto; padding-right:5px;"></div>
 </div></div>
 
@@ -410,7 +410,7 @@
 
 <!-- Body Data Modal -->
 <div class="modal" id="bodyModal"><div class="card">
-    <div class="row between"><div class="section-title" style="margin:0;">⚖️ Körperdaten messen</div><button class="icon" onclick="document.getElementById('bodyModal').style.display='none'">✕</button></div>
+    <div class="row between"><div class="section-title" style="margin:0;">⚖️ Körperdaten messen</div><button data-dialog-close aria-label="Schließen" class="icon" onclick="document.getElementById('bodyModal').style.display='none'">✕</button></div>
     <div class="sub" style="margin-bottom:15px;">Trage deine aktuellen Werte ein. Lass leere Felder frei, wenn du sie nicht erfassen möchtest.</div>
     <div class="inputs" style="grid-template-columns: 1fr 1fr; gap:12px;">
         <div><label id="bodyWeightLabel">Gewicht (kg)</label><input class="input" type="number" step="0.1" id="bd_weight"></div>
@@ -425,34 +425,34 @@
 
 <!-- Free Activity -->
 <div class="modal" id="activityModal"><div class="card">
- <div class="row between"><div class="section-title">🏃 Freies Training</div><button class="icon" onclick="closeActivityModal()">✕</button></div>
- <p class="sub">Erfasse Joggen, Radfahren oder eine andere spontane Einheit. Kalorien sind ein persönlicher Schätzwert.</p>
+ <div class="row between"><div class="section-title">🏃 Freies Training</div><button data-dialog-close aria-label="Schließen" class="icon" onclick="closeActivityModal()">✕</button></div>
+ <p class="sub">Was hat dir heute gutgetan? Wähle eine Aktivität und halte deine Zeit fest.</p>
  <div class="activity-types" id="activityTypes">
   <button class="active" data-activity="running">🏃 Joggen</button><button data-activity="walking">🚶 Gehen</button><button data-activity="cycling">🚴 Radfahren</button><button data-activity="hiking">🥾 Wandern</button><button data-activity="swimming">🏊 Schwimmen</button><button data-activity="rowing">🚣 Rudern</button><button data-activity="tennis">🎾 Tennis</button><button data-activity="other">✨ Sonstiges</button>
  </div>
  <div class="activity-form"><label><span>Dauer (Minuten)</span><input class="input" id="activityMinutes" type="number" min="1" max="1440" value="30"></label><label><span>Distanz (km, optional)</span><input class="input" id="activityDistance" type="number" min="0" step="0.1"></label><label><span>Notiz (optional)</span><input class="input" id="activityNote" maxlength="120"></label><label><span>Vorlage</span><select class="input" id="activityTemplateSelect" onchange="applyActivityTemplate(this.value)"><option value="">Neue Einheit</option></select></label></div>
  <div class="effort-panel"><label for="activityEffort">Wie anstrengend war es? <b id="activityEffortValue">5 / 10</b></label><input id="activityEffort" type="range" min="1" max="10" value="5"><small>1 = sehr locker · 10 = maximal</small></div>
- <div class="calorie-preview"><span>Geschätzter Verbrauch</span><b id="activityCalories">0 kcal</b><small id="activityProfileHint"></small></div>
- <div class="template-actions"><input class="input" id="activityTemplateName" maxlength="40" placeholder="Name der Vorlage"><button class="btn secondary" onclick="saveActivityTemplate()">Vorlage speichern</button><button class="btn secondary" onclick="removeActivityTemplate()">Entfernen</button></div>
- <button class="btn" style="width:100%;margin-top:14px" onclick="saveFreeActivity()">TRAINING SPEICHERN</button>
+ <details class="journey-details"><summary>Zusätzliche Schätzwerte</summary><div class="calorie-preview"><span>Geschätzter Verbrauch</span><b id="activityCalories">0 kcal</b><small id="activityProfileHint"></small></div></details>
+ <details class="journey-details"><summary>Als Vorlage merken</summary><div class="template-actions"><input class="input" id="activityTemplateName" maxlength="40" placeholder="Name der Vorlage"><button class="btn secondary" onclick="saveActivityTemplate()">Vorlage speichern</button><button class="btn secondary" onclick="removeActivityTemplate()">Entfernen</button></div></details>
+ <button class="btn" style="width:100%;margin-top:14px" onclick="saveFreeActivity()">Aktivität speichern</button>
 </div></div>
 
 <!-- REST DAY WORKOUT PICKER -->
 <div class="modal" id="restDayWorkoutModal"><div class="card">
-  <div class="row between"><div><div class="eyebrow">Regenerationstag</div><div class="section-title" style="margin:2px 0 0">Training auswählen</div></div><button class="icon" onclick="closeRestDayWorkoutPicker()" aria-label="Schließen">✕</button></div>
+  <div class="row between"><div><div class="eyebrow">Regenerationstag</div><div class="section-title" style="margin:2px 0 0">Training auswählen</div></div><button data-dialog-close aria-label="Schließen" class="icon" onclick="closeRestDayWorkoutPicker()">✕</button></div>
   <p class="sub" style="margin:16px 0 12px">Du kannst heute freiwillig einen anderen Trainingstag aus deinem Plan machen.</p>
   <div class="rest-day-workouts" id="restDayWorkouts"></div>
 </div></div>
 
 <!-- Info Modal -->
-<div class="modal" id="infoModal"><div class="card"><div class="row between"><div class="section-title" id="infoTitle">Info</div><button class="icon" onclick="document.getElementById('infoModal').style.display='none'">✕</button></div><div style="font-size: 14px; line-height: 1.6; color:var(--muted);" id="infoText"></div><button class="btn" style="margin-top:20px; width:100%;" onclick="document.getElementById('infoModal').style.display='none'">Verstanden</button></div></div>
+<div class="modal" id="infoModal"><div class="card"><div class="row between"><div class="section-title" id="infoTitle">Info</div><button data-dialog-close aria-label="Schließen" class="icon" onclick="document.getElementById('infoModal').style.display='none'">✕</button></div><div style="font-size: 14px; line-height: 1.6; color:var(--muted);" id="infoText"></div><button data-dialog-close aria-label="Schließen" class="btn" style="margin-top:20px; width:100%;" onclick="document.getElementById('infoModal').style.display='none'">Verstanden</button></div></div>
 
 <!-- History Details -->
-<div class="modal" id="historyModal"><div class="card"><div class="row between"><div class="section-title" id="histTitle">Training</div><button class="icon" onclick="document.getElementById('historyModal').style.display='none'">✕</button></div><div id="histDetails" style="margin-top:10px;"></div><div id="histActions" style="margin-top:20px;"></div></div></div>
+<div class="modal" id="historyModal"><div class="card"><div class="row between"><div class="section-title" id="histTitle">Training</div><button data-dialog-close aria-label="Schließen" class="icon" onclick="document.getElementById('historyModal').style.display='none'">✕</button></div><div id="histDetails" style="margin-top:10px;"></div><div id="histActions" style="margin-top:20px;"></div></div></div>
 
 <!-- Settings -->
 <div class="modal" id="settingsModal"><div class="card settings-card">
-<div class="settings-head"><div><div class="section-title">⚙️ Einstellungen</div><button class="settings-version-badge" type="button" onclick="openReleaseNotes()">FORGE 1.14.0 · Updateinfos</button></div><div class="settings-head-actions"><span class="settings-unsaved hidden" id="settingsUnsaved">Nicht gespeichert</span><button class="icon" id="settingsSearchToggle" type="button" onclick="toggleSettingsSearch()" aria-label="Einstellungen durchsuchen" aria-expanded="false">🔎</button><button class="icon" onclick="closeSettings()">✕</button></div></div>
+<div class="settings-head"><div><div class="section-title">⚙️ Einstellungen</div><button class="settings-version-badge" type="button" onclick="openReleaseNotes()">FORGE 1.15.0 · Updateinfos</button></div><div class="settings-head-actions"><span class="settings-unsaved hidden" id="settingsUnsaved">Nicht gespeichert</span><button class="icon" id="settingsSearchToggle" type="button" onclick="toggleSettingsSearch()" aria-label="Einstellungen durchsuchen" aria-expanded="false">🔎</button><button data-dialog-close aria-label="Schließen" class="icon" onclick="closeSettings()">✕</button></div></div>
 <label class="settings-search hidden" id="settingsSearchWrap"><span>🔎 Einstellungen durchsuchen</span><div class="settings-search-field"><input class="input" id="settingsSearch" type="search" placeholder="z. B. Vibration, Pause oder Gewicht" oninput="searchSettings(this.value)"><button class="icon" type="button" onclick="toggleSettingsSearch(false)" aria-label="Suche schließen">✕</button></div></label>
 <div class="settings-tabs" role="tablist" aria-label="Einstellungsbereiche">
  <button type="button" class="active" data-settings-tab="general" onclick="openSettingsTab('general')">Allgemein</button>
@@ -517,7 +517,7 @@
 </section>
 
 <section class="settings-panel hidden" data-settings-panel="data">
- <div class="version-card"><span>Installierte Version</span><strong>FORGE 1.14.0</strong><button class="btn secondary" type="button" onclick="openReleaseNotes()">Updateinfos ansehen</button></div>
+ <div class="version-card"><span>Installierte Version</span><strong>FORGE 1.15.0</strong><button class="btn secondary" type="button" onclick="openReleaseNotes()">Updateinfos ansehen</button></div>
  <div class="setting-group-title">Sicherung &amp; Daten</div>
  <p class="account-note">Exportiere eine Sicherung, importiere vorhandene Daten oder lösche deine Trainingsdaten.</p>
  <div class="controls"><button class="btn secondary" onclick="exportData()">💾 Export</button><button class="btn secondary" onclick="importData()">📥 Import</button><button class="btn danger" onclick="resetData()">Daten löschen</button></div>
@@ -558,7 +558,7 @@
  </div>
 </div>
 <div class="modal account-modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="card">
- <div class="row between"><div class="section-title" id="accountTitle">👤 Konto</div><button class="icon" id="accountClose" aria-label="Schließen">✕</button></div>
+ <div class="row between"><div class="section-title" id="accountTitle">👤 Konto</div><button class="icon" data-dialog-close id="accountClose" aria-label="Schließen">✕</button></div>
  <div id="accountSignedIn"><p class="sub" id="accountEmail"></p>
  <div class="account-buttons"><button class="btn secondary" id="syncButton">Jetzt synchronisieren</button><button class="btn secondary" id="importGuestButton">Lokale Gastdaten übernehmen</button><button class="btn secondary" id="logoutButton">Abmelden</button></div>
  <div id="syncConflict" class="hidden"><b>Zwei verschiedene Datenstände</b><p class="account-note">Ein anderes Gerät hat ebenfalls Änderungen gespeichert. Deine lokale Version bleibt erhalten, bis du auswählst. Vor dem Übernehmen werden beide Stände lokal gesichert.</p><div class="account-buttons"><button class="btn" id="useCloud">Cloud-Stand übernehmen</button><button class="btn secondary" id="useLocal">Diesen Gerätestand verwenden</button></div></div>
@@ -578,6 +578,10 @@
  <button class="btn" id="publishPlanSend" style="width:100%">PLAN VERÖFFENTLICHEN</button>
 </div></div>
 
+
+<div class="modal" id="workoutPreviewModal"><div class="card journey-dialog"><img class="dialog-photo" src="assets/afterglow/hero.jpg" width="900" height="400" alt=""><div class="row between"><span class="eyebrow" id="workoutPreviewDay"></span><button class="icon" data-dialog-close aria-label="Schließen" onclick="ForgeExperience.cancelWorkoutPreview()">×</button></div><h2 id="workoutPreviewTitle"></h2><p class="sub" id="workoutPreviewCount"></p><ol class="workout-preview-list" id="workoutPreviewList"></ol><p class="sub" id="workoutPreviewWarmup"></p><button class="btn" type="button" onclick="ForgeExperience.beginWorkout()">Los geht's</button></div></div>
+<div class="modal" id="newPlanModal"><form class="card journey-dialog" onsubmit="event.preventDefault();ForgeExperience.createPlan()"><div class="row between"><h2>Raum für deinen neuen Plan.</h2><button class="icon" type="button" data-dialog-close aria-label="Schließen" onclick="ForgeExperience.closeModal('newPlanModal')">×</button></div><p class="sub">Gib ihm einen Namen. Danach gestaltest du deine Woche Tag für Tag.</p><label for="newPlanName">Name deines Plans</label><input class="input" data-dialog-focus id="newPlanName" maxlength="80" autocomplete="off" required><p class="form-message" role="status" id="newPlanMessage"></p><button class="btn" type="submit">Woche gestalten</button></form></div>
+<div class="modal" id="leaveWorkoutModal"><div class="card journey-dialog"><div class="row between"><h2>Dein Training wartet auf dich.</h2><button class="icon" data-dialog-close aria-label="Schließen" onclick="ForgeExperience.closeModal('leaveWorkoutModal')">×</button></div><p class="sub">Du kannst hier weitermachen oder deinen Stand für später speichern.</p><div class="journey-actions"><button class="btn" onclick="ForgeExperience.closeModal('leaveWorkoutModal')">Hier weitermachen</button><button class="btn secondary" onclick="ForgeExperience.saveAndNavigate()">Speichern & weiter</button></div></div></div>
 <script src="vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/storage.js"></script>
@@ -598,6 +602,7 @@
 <script src="js/cloud.js"></script>
 <script src="js/social.js"></script>
 <script src="js/welcome.js"></script>
+<script src="js/experience.js"></script>
 <script src="js/app.js"></script>
 <script src="js/install.js"></script>
 </body>

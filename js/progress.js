@@ -132,17 +132,19 @@ function renderSummaryChart() {
 
 function renderProgress(){
   renderPersonalRecords();
+  globalThis.ForgeExperience?.renderProgressOverview();
   let exMap = new Set();
   const weightOption=document.querySelector('#chartBodySelect option[value="weight"]');
   if(weightOption)weightOption.textContent=`Gewicht (${weightUnit()})`;
   data.logs.flatMap(l=>l.entries||[]).forEach(e=>{if(Number(e.weight)>0)exMap.add(e.name)});
   let sel = document.getElementById("chartExSelect");
+  const previousExercise=sel.value;
   sel.innerHTML = '<option value="">Wähle Übung...</option>' + Array.from(exMap).sort().map(e=>`<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
   
   if(Array.from(exMap).length > 0) {
-      sel.value = Array.from(exMap).sort()[0];
-      updateExerciseChart();
+      sel.value = exMap.has(previousExercise)?previousExercise:Array.from(exMap).sort()[0];
   }
+  updateExerciseChart();
   updateChartPickerLabel('exercise');
   updateBodyChart();
   updateChartPickerLabel('body');
@@ -253,7 +255,9 @@ async function deleteHistoryEntry(idx) {
 
 function updateExerciseChart() {
     let name = document.getElementById("chartExSelect").value;
-    if(!name) return;
+    const empty=document.getElementById('exerciseChartEmpty'),canvas=document.getElementById('exChart');
+    empty?.classList.toggle('hidden',!!name);canvas?.classList.toggle('hidden',!name);
+    if(!name){if(exChartInstance)exChartInstance.destroy();exChartInstance=null;return;}
     updateChartPickerLabel('exercise');
     
     let labels = [], volumes = [], maxWeights = [];
@@ -360,6 +364,9 @@ function updateBodyChart() {
     let metric = document.getElementById("chartBodySelect").value;
     updateChartPickerLabel('body');
     let filtered = data.bodyData.filter(d => d.metric === metric);
+    const empty=document.getElementById('bodyChartEmpty'),canvas=document.getElementById('bodyChart');
+    empty?.classList.toggle('hidden',filtered.length>0);canvas?.classList.toggle('hidden',!filtered.length);
+    if(!filtered.length){if(bodyChartInstance)bodyChartInstance.destroy();bodyChartInstance=null;return;}
     
     let labels = filtered.map(d => new Date(d.date).toLocaleDateString("de-AT", {day:"2-digit", month:"2-digit"}));
     let values = filtered.map(d => metric==='weight'?toDisplayWeight(d.value):d.value);

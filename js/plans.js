@@ -1,3 +1,4 @@
+let editPlanSnapshot=null,lastRemovedExercise=null;
 const getActivePlan = () => data.allPlans.find(p => p.id === data.activePlanId) || data.allPlans[0];
 const getActiveDays = () => getActivePlan().days;
 
@@ -27,32 +28,31 @@ function normalizePlanStructure(plan,{id=plan?.id,archived=plan?.archived===true
 }
 
 function renderPlan(){
-    let active = getActivePlan();
-    document.getElementById("activePlanNameTag").textContent = active.name;
-    document.getElementById("fullPlan").innerHTML=active.days.map(d=>`<div class="card" style="margin:10px 0;background:#0d1118"><div class="row between"><div><b>${escapeHtml(d.name)}</b><div class="sub">${escapeHtml(d.focus)}</div></div><span class="badge ${escapeHtml(d.color)}">${d.ex.length}</span></div>${d.ex.map(e=>`<div class="day"><div></div><div><b>${escapeHtml(e[0])}</b><small>${escapeHtml(e[1])} × ${escapeHtml(e[2])} · ${e[3]>0?escapeHtml(formatWeight(e[3])): (e[2].includes("min")||e[2].includes("km")?"Cardio":"BW")}${e[6]?` · 📝 ${escapeHtml(e[6])}`:''}</small></div><span class="tag">${e[3]>0?escapeHtml(formatWeight(e[3])):"BW"}</span></div>`).join("")}</div>`).join("")
+ const active=getActivePlan();document.getElementById('activePlanNameTag').textContent=active.name;
+ document.getElementById('fullPlan').innerHTML=active.days.map((day,index)=>{
+  const isToday=index===todayIndex(),sets=day.ex.reduce((sum,exercise)=>sum+Number(exercise[1]),0);
+  return `<details class="week-day-card ${isToday?'is-today':''}" ${isToday?'open':''}><summary><span class="badge ${escapeHtml(day.color)}">${escapeHtml(I18n.translate(day.name).slice(0,2))}</span><span class="week-day-copy"><b>${escapeHtml(I18n.translate(day.name))}</b><small>${escapeHtml(day.focus)}</small></span><span class="week-day-meta">${isToday?'<em>'+I18n.translate('Heute')+'</em>':''}${day.ex.length?day.ex.length+' '+I18n.translate('Übungen'):I18n.translate('Zeit zum Erholen')}</span></summary><div class="week-day-content">${day.ex.length?'<p class="sub">'+sets+' '+I18n.translate('Sätze')+'</p>': '<p class="sub">'+I18n.translate('Ein freier Tag gehört zu deinem Plan. Du entscheidest, was dir guttut.')+'</p>'}${day.ex.map((exercise,i)=>`<div class="week-exercise"><span>${i+1}</span><div><b>${escapeHtml(exercise[0])}</b><small>${exercise[1]} ${I18n.translate('Sätze')} · ${escapeHtml(exercise[2])}${exercise[3]>0?' · '+escapeHtml(formatWeight(exercise[3])):''}</small>${exercise[6]?'<p>'+escapeHtml(exercise[6])+'</p>':''}</div></div>`).join('')}${day.ex.length?'<button class="btn" onclick="ForgeExperience.openWorkoutPreview(getActiveDays()['+index+'])">'+I18n.translate('Einheit ansehen')+'</button>':''}</div></details>`;
+ }).join('');
 }
 
-function createNewPlan() {
-    let name = prompt("Name für den neuen Plan:", "Mein neuer Plan");
-    if(!name) return;
-    let newPlan = { id: "p_"+Date.now(), name: name, days: emptyWeek(), archived: false };
-    data.allPlans.push(newPlan);
-    saveData();
-    openPlanEditor(newPlan.id);
+function createNewPlan(){
+ document.getElementById('newPlanName').value='';document.getElementById('newPlanMessage').textContent='';document.getElementById('newPlanModal').style.display='flex';
+}
+function beginNewPlanDraft(name){
+ editPlanCopy={id:'p_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,days:emptyWeek(),archived:false};
+ editPlanSnapshot=null;lastRemovedExercise=null;document.getElementById('editPlanName').value=name;
+ document.getElementById('planEditModal').style.display='flex';switchEditDay(0);
 }
 
-function openPlanEditor(id) {
-    let p = data.allPlans.find(x => x.id === id);
-    if(!p) return;
-    editPlanCopy = JSON.parse(JSON.stringify(p));
-    document.getElementById("editPlanName").value = editPlanCopy.name;
-    document.getElementById("planEditModal").style.display = "flex";
-    switchEditDay(0);
+function openPlanEditor(id){
+ const plan=data.allPlans.find(item=>item.id===id);if(!plan)return;
+ editPlanCopy=JSON.parse(JSON.stringify(plan));editPlanSnapshot=JSON.stringify(plan);lastRemovedExercise=null;
+ document.getElementById('editPlanName').value=plan.name;document.getElementById('planEditModal').style.display='flex';switchEditDay(0);
 }
 
-function closePlanEditor() {
-    document.getElementById("planEditModal").style.display = "none";
-    editPlanCopy = null;
+function closePlanEditor(force=false){
+ if(!force&&editPlanCopy){const draft={...editPlanCopy,name:document.getElementById('editPlanName').value};if(JSON.stringify(draft)!==editPlanSnapshot&&!confirm('Deine Änderungen sind noch nicht gespeichert. Entwurf schließen?'))return;}
+ document.getElementById('planEditModal').style.display='none';editPlanCopy=null;editPlanSnapshot=null;lastRemovedExercise=null;
 }
 
 function switchEditDay(index) {
@@ -63,56 +63,30 @@ function switchEditDay(index) {
     renderEditDay();
 }
 
-function renderEditDay() {
-    let day = editPlanCopy.days[currentEditDayIndex];
-    let html = `
-        <label>Tages-Fokus (z.B. Brust, Regeneration)</label>
-        <input class="input" value="${escapeHtml(day.focus)}" onchange="editPlanCopy.days[currentEditDayIndex].focus=this.value" style="margin-bottom:15px;">
-        <label>Farbe des Tages</label>
-        <select class="input" onchange="editPlanCopy.days[currentEditDayIndex].color=this.value" style="margin-bottom:15px;">
-            <option value="red" ${day.color==='red'?'selected':''}>Rot (Kraft)</option>
-            <option value="blue" ${day.color==='blue'?'selected':''}>Blau (Hypertrophie)</option>
-            <option value="green" ${day.color==='green'?'selected':''}>Grün (Leicht/Ganzkörper)</option>
-            <option value="yellow" ${day.color==='yellow'?'selected':''}>Gelb (Regeneration/Cardio)</option>
-        </select>
-        <label>Übungen & Cardio</label>
-    `;
-    
-    if(day.ex.length === 0) {
-        html += `<div class="sub">Keine Übungen für diesen Tag geplant.</div>`;
-    } else {
-        day.ex.forEach((ex, i) => {
-            html += `
-            <div class="edit-ex">
-                <div class="edit-ex-drag">↕</div>
-                <div style="flex-grow:1; display:grid; gap:5px;">
-                    <input class="input" style="padding:6px; font-size:13px;" value="${escapeHtml(ex[0])}" placeholder="Name (z.B. Bankdrücken)" onchange="updateEditEx(${i},0,this.value)">
-                    <div style="display:flex; gap:5px;">
-                        <input class="input" style="padding:6px; font-size:12px; width:60px;" type="number" min="1" max="100" step="1" value="${escapeHtml(ex[1])}" placeholder="Sätze" onchange="updateEditEx(${i},1,this.value)">
-                        <input class="input" style="padding:6px; font-size:12px;" value="${escapeHtml(ex[2])}" placeholder="Wdh. (z.B. 8-12 pro Seite)" onchange="updateEditEx(${i},2,this.value)">
-                        <input class="input" style="padding:6px; font-size:12px; width:78px;" type="number" min="0" max="22046" step="0.5" value="${escapeHtml(toDisplayWeight(ex[3]))}" placeholder="${weightUnit()}" onchange="updateEditEx(${i},3,fromDisplayWeight(this.value))">
-                    </div>
-                    <textarea class="input exercise-note-input" placeholder="Eigene Notiz, z.B. Sitzposition oder Technikhinweis" onchange="updateEditEx(${i},6,this.value)">${escapeHtml(ex[6]||'')}</textarea>
-                </div>
-                <button class="icon" style="background:#3a1b1c; color:#ff7272;" onclick="removeEditEx(${i})">✕</button>
-                <div style="display:flex; flex-direction:column; gap:2px;">
-                    <button class="icon" style="padding:2px 6px; font-size:10px;" onclick="moveEditEx(${i}, -1)">▲</button>
-                    <button class="icon" style="padding:2px 6px; font-size:10px;" onclick="moveEditEx(${i}, 1)">▼</button>
-                </div>
-            </div>`;
-        });
-    }
-    document.getElementById("editDayContainer").innerHTML = html;
+function renderEditDay(){
+ const day=editPlanCopy.days[currentEditDayIndex];
+ let html=`<div class="editor-day-intro"><label for="editDayFocus">${I18n.translate('Worum geht es an diesem Tag?')}<input class="input" id="editDayFocus" value="${escapeHtml(day.focus)}" oninput="editPlanCopy.days[currentEditDayIndex].focus=this.value"></label><details class="journey-details"><summary>${I18n.translate('Tagesfarbe anpassen')}</summary><select class="input" aria-label="${I18n.translate('Farbe des Tages')}" onchange="editPlanCopy.days[currentEditDayIndex].color=this.value">${[['red','Kraft'],['blue','Ausdauer'],['green','Leicht'],['yellow','Erholung']].map(([value,label])=>'<option value="'+value+'" '+(day.color===value?'selected':'')+'>'+I18n.translate(label)+'</option>').join('')}</select></details></div>`;
+ if(!day.ex.length)html+=`<div class="journey-empty"><b>${I18n.translate('Noch Raum für Bewegung.')}</b><p>${I18n.translate('Füge eine Übung hinzu oder lass diesen Tag als Pause frei.')}</p></div>`;
+ day.ex.forEach((exercise,index)=>{
+  html+=`<article class="edit-ex"><div class="edit-ex-heading"><b>${I18n.translate('Übung')} ${index+1}</b><div class="editor-order"><button class="icon" type="button" aria-label="${I18n.translate('Nach oben')}" ${index===0?'disabled':''} onclick="moveEditEx(${index},-1)">↑</button><button class="icon" type="button" aria-label="${I18n.translate('Nach unten')}" ${index===day.ex.length-1?'disabled':''} onclick="moveEditEx(${index},1)">↓</button></div></div><label for="editExName${index}">${I18n.translate('Name der Übung')}<input class="input" id="editExName${index}" value="${escapeHtml(exercise[0])}" maxlength="100" oninput="updateEditEx(${index},0,this.value)"></label><div class="editor-ex-fields"><label for="editExSets${index}">${I18n.translate('Sätze')}<input class="input" id="editExSets${index}" type="number" min="1" max="100" step="1" value="${exercise[1]}" oninput="updateEditEx(${index},1,this.value)"></label><label for="editExTarget${index}">${I18n.translate('Wiederholungen oder Zeit')}<input class="input" id="editExTarget${index}" maxlength="50" value="${escapeHtml(exercise[2])}" placeholder="8–12 / 30s" oninput="updateEditEx(${index},2,this.value)"></label><label for="editExWeight${index}">${I18n.translate('Gewicht')} (${weightUnit()})<input class="input" id="editExWeight${index}" type="number" min="0" max="22046" step="0.5" value="${toDisplayWeight(exercise[3])}" oninput="updateEditEx(${index},3,fromDisplayWeight(this.value))"></label></div><details class="journey-details"><summary>${I18n.translate('Persönliche Notiz')}</summary><label for="editExNote${index}">${I18n.translate('Was hilft dir bei der Ausführung?')}<textarea class="input exercise-note-input" id="editExNote${index}" maxlength="300" oninput="updateEditEx(${index},6,this.value)">${escapeHtml(exercise[6]||'')}</textarea></label></details><button class="text-action editor-remove" type="button" onclick="removeEditEx(${index})">${I18n.translate('Übung entfernen')}</button></article>`;
+ });
+ document.getElementById('editDayContainer').innerHTML=html;document.getElementById('restoreEditExercise')?.classList.toggle('hidden',!lastRemovedExercise);
 }
 
 function updateEditEx(exIdx, fieldIdx, val) {
     if(fieldIdx === 1 || fieldIdx === 3) val = Number(val) || 0;
     editPlanCopy.days[currentEditDayIndex].ex[exIdx][fieldIdx] = val;
 }
-function removeEditEx(exIdx) {
-    editPlanCopy.days[currentEditDayIndex].ex.splice(exIdx, 1);
-    renderEditDay();
+function removeEditEx(index){
+ const day=editPlanCopy.days[currentEditDayIndex];if(!day.ex[index])return;
+ lastRemovedExercise={day:currentEditDayIndex,index,exercise:day.ex.splice(index,1)[0]};renderEditDay();
 }
+function undoRemoveEditExercise(){
+ if(!editPlanCopy||!lastRemovedExercise)return;
+ const removed=lastRemovedExercise;lastRemovedExercise=null;
+ editPlanCopy.days[removed.day].ex.splice(Math.min(removed.index,editPlanCopy.days[removed.day].ex.length),0,removed.exercise);switchEditDay(removed.day);
+}
+
 function moveEditEx(exIdx, dir) {
     let arr = editPlanCopy.days[currentEditDayIndex].ex;
     if(exIdx + dir < 0 || exIdx + dir >= arr.length) return;
@@ -125,21 +99,20 @@ function addExerciseToEdit() {
     editPlanCopy.days[currentEditDayIndex].ex.push(["Neue Übung/Cardio", 3, "10", 0, "", "", ""]);
     renderEditDay();
 }
-function savePlanEdit() {
-    try{
-        editPlanCopy.name = document.getElementById("editPlanName").value || "Mein Plan";
-        const normalized=normalizePlanStructure(editPlanCopy,{id:editPlanCopy.id,archived:editPlanCopy.archived});
-        let idx = data.allPlans.findIndex(p => p.id === editPlanCopy.id);
-        if(idx > -1) data.allPlans[idx] = normalized;
-        saveData();closePlanEditor();renderPlan();renderPlansList();renderHome();toast(I18n.translate("Plan erfolgreich aktualisiert! 💾"));
-    }catch(error){toast(error.message||'Der Trainingsplan ist ungültig.');}
+function savePlanEdit(){
+ try{
+  editPlanCopy.name=document.getElementById('editPlanName').value||'Mein Plan';
+  const normalized=normalizePlanStructure(editPlanCopy,{id:editPlanCopy.id,archived:editPlanCopy.archived});
+  const index=data.allPlans.findIndex(plan=>plan.id===normalized.id);if(index>=0)data.allPlans[index]=normalized;else data.allPlans.push(normalized);
+  saveData();closePlanEditor(true);renderPlan();renderPlansList();renderHome();toast(I18n.translate('Dein Plan ist gespeichert.'));
+ }catch(error){toast(error.message||'Der Trainingsplan ist ungültig.');}
 }
 
 function renderPlansList() {
     let container = document.getElementById("plansContainer");
     const activePlans = data.allPlans.filter(p => !p.archived);
     let html = activePlans.map(p => `
-        <div class="record" style="align-items:center; ${p.id === data.activePlanId ? 'background:#1a212d; border-radius:8px; padding-left:10px; border-left:3px solid var(--accent);' : ''}">
+        <div class="record plan-library-card" style="align-items:center; ${p.id === data.activePlanId ? 'background:var(--panel2); border-radius:18px; border-left:3px solid var(--accent);' : ''}">
             <div>
                 <b>${escapeHtml(p.name)}</b>
                 <small style="display:block; color:var(--muted)">${p.days.reduce((acc, d)=>acc+(d.ex.length>0?1:0),0)} Trainingstage</small>

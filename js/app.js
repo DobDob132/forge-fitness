@@ -1,5 +1,5 @@
 function show(id,btn){
-  document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));
+  document.querySelectorAll(".app > section").forEach(x=>x.classList.add("hidden"));
   document.getElementById(id).classList.remove("hidden");
   if(btn){document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active")}
   if(id!=="workout") releaseWakeLock();
@@ -9,6 +9,7 @@ function show(id,btn){
   if(id==="progress") renderProgress();
   if(id==="trophies") renderTrophies();
   if(id==="friends") ForgeSocial.refreshFriendsPage();
+  globalThis.ForgeExperience?.screenChanged(id);
 }
 
 function renderHome(){
@@ -20,7 +21,7 @@ function renderHome(){
     document.getElementById("todayTitle").textContent=I18n.translate(d.focus);
     document.getElementById("todaySub").textContent=I18n.translate(d.ex.length?`${d.ex.reduce((a,e)=>a+(Number(e[1])||1),0)} Sätze`:"Heute ist Zeit zum Erholen. Du entscheidest, was dir guttut.");
     const startButton=document.getElementById('homeStartWorkout');
-    if(d.ex.length){startButton.textContent=I18n.translate('Training starten');startButton.onclick=()=>startWorkoutFlow();}
+    if(d.ex.length){startButton.textContent=I18n.translate('Training starten');startButton.onclick=()=>ForgeExperience.openWorkoutPreview();}
     else{startButton.textContent=I18n.translate('Training auswählen');startButton.onclick=openRestDayWorkoutPicker;}
     document.getElementById("streak").textContent=streak();
     document.getElementById("sessions").textContent=data.logs.length;
@@ -43,5 +44,6 @@ function renderHome(){
 function showHome(){show("home")}
 
 ForgeShare.init();
+ForgeExperience.init();
 ForgeCloud.boot();
 window.addEventListener('forge-language-change',()=>{renderHome();if(!document.getElementById('trophies').classList.contains('hidden'))renderTrophies();});

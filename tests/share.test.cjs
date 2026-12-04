@@ -44,7 +44,7 @@ test('release version and visible update information stay aligned',()=>{
   const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const utils=fs.readFileSync(path.join(root,'js/utils.js'),'utf8');
-  assert.equal(pkg.version,'1.14.0');
-  assert.match(html,/FORGE 1\.14\.0 · Updateinfos/);
-  assert.match(utils,/v1\.14\.0 · 04\.12\.2026/);
+  assert.equal(pkg.version,'1.15.0');
+  assert.match(html,/FORGE 1\.15\.0 · Updateinfos/);
+  assert.match(utils,/v1\.15\.0 · 04\.12\.2026/);
 });
