@@ -65,6 +65,12 @@ Sanfte Einblendungen, animierte Fortschrittsanzeigen und Rückmeldungen auf Scha
 - Gewichte lassen sich in den Einstellungen zwischen kg und lb umschalten. Gespeichert wird intern weiterhin in kg, damit beim Wechsel keine Trainingsdaten verfälscht werden.
 - Auf Handys bleibt die Hauptnavigation erreichbar am unteren Bildschirmrand.
 
+## Version 1.16.0
+
+- Beide Wochenansichten öffnen den ausgewählten Trainingstag direkt. Eine Legende erklärt die Symbole; jeder Tag kann einzeln bearbeitet werden.
+- Im Training sind die wichtigsten Bedienelemente größer. Gewicht und Ergebnis des letzten vergleichbaren Satzes lassen sich vor dem Speichern übernehmen und ändern.
+- Pausentimer, Satzkorrektur, Fortsetzen und Verlauf sind verlässlicher. Vor dem Import oder Zurücksetzen erstellte lokale Sicherungen stehen zum Download bereit.
+
 ## Version 1.15.0
 
 - Afterglow ist durchgehend auf Wochenplan, Training, Planeditor, Fortschritt, Freunde und Erfolge abgestimmt.

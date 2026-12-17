@@ -1,5 +1,7 @@
 let settingsDirty=false,settingsActiveTab='general';
 function openSettings(){
+  const recover=document.getElementById('downloadRecoveryButton');
+  if(recover)recover.classList.toggle('hidden',!ForgeStore.latestRecovery());
   document.getElementById("pauseSetting").value=data.settings.pause;
   document.getElementById("customPauses").value=data.settings.customPauses || "30, 60, 90, 120";
   document.getElementById("warmupSetting").value=data.settings.warmup || "nein";
@@ -55,7 +57,13 @@ function renderSignalDiagnostics(){
 function saveSettings(){
   const shortcutMin=normalizeShortcutKey(document.getElementById("shortcutMinSetting").value,'d'),shortcutMax=normalizeShortcutKey(document.getElementById("shortcutMaxSetting").value,'f');
   if(shortcutMin===shortcutMax){toast("Bitte zwei unterschiedliche Buchstaben wählen");return;}
-  data.settings.pause=+document.getElementById("pauseSetting").value;
+  const pauseField=document.getElementById('pauseSetting'),pause=Number(pauseField.value);
+  if(!pauseField.value.trim()||!Number.isInteger(pause)||pause<1||pause>3600){
+    toast(I18n.translate('Die Pause muss zwischen 1 und 3600 Sekunden liegen.'));
+    pauseField.focus();
+    return;
+  }
+  data.settings.pause=pause;
   data.settings.customPauses=document.getElementById("customPauses").value;
   data.settings.warmup=document.getElementById("warmupSetting").value;
   data.settings.warmupType=document.getElementById("warmupType").value;
@@ -66,7 +74,7 @@ function saveSettings(){
   data.settings.vibrationFallbackSound=document.getElementById("fallbackSoundSetting").checked;
   data.settings.visualPauseAlert=document.getElementById("visualPauseAlertSetting").checked;
   data.settings.unit=document.getElementById("unitSetting").value;
-  data.settings.weeklyGoal=Math.max(1,Math.min(14,+document.getElementById("weeklyGoalSetting").value||3));
+  data.settings.weeklyGoal=Math.max(1,Math.min(14,Math.round(+document.getElementById("weeklyGoalSetting").value)||3));
   data.settings.shortcutMin=shortcutMin;
   data.settings.shortcutMax=shortcutMax;
   data.settings.progressionWeightStep=Math.max(.5,Math.min(20,+document.getElementById("progressionWeightStep").value||1));
@@ -78,9 +86,16 @@ function saveSettings(){
   I18n.setLanguage(data.settings.language);
   settingsDirty=false;renderSettingsDirty();saveData(); document.getElementById("settingsModal").style.display="none"; toast("Einstellungen gespeichert");
 }
-function exportData(){
-  let b=new Blob([JSON.stringify(data)],{type:"application/json"});
-  let a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="forge_backup.json";a.click();
+function downloadForgeJson(payload,name){
+  const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+  const a=document.createElement('a'),url=URL.createObjectURL(blob);
+  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function exportData(){downloadForgeJson(data,'forge_backup.json');}
+function downloadRecoveryBackup(){
+  const backup=ForgeStore.latestRecovery();
+  if(!backup){toast('Keine lesbare Sicherung gefunden.');return;}
+  downloadForgeJson(backup.payload,`forge_sicherung_${new Date(backup.time).toISOString().slice(0,10)}.json`);
 }
 function importData(){
   let i=document.createElement('input');i.type='file';i.accept='.json';

@@ -31,7 +31,7 @@ function renderPlan(){
  const active=getActivePlan();document.getElementById('activePlanNameTag').textContent=active.name;
  document.getElementById('fullPlan').innerHTML=active.days.map((day,index)=>{
   const isToday=index===todayIndex(),sets=day.ex.reduce((sum,exercise)=>sum+Number(exercise[1]),0);
-  return `<details class="week-day-card ${isToday?'is-today':''}" ${isToday?'open':''}><summary><span class="badge ${escapeHtml(day.color)}">${escapeHtml(I18n.translate(day.name).slice(0,2))}</span><span class="week-day-copy"><b>${escapeHtml(I18n.translate(day.name))}</b><small>${escapeHtml(day.focus)}</small></span><span class="week-day-meta">${isToday?'<em>'+I18n.translate('Heute')+'</em>':''}${day.ex.length?day.ex.length+' '+I18n.translate('Übungen'):I18n.translate('Zeit zum Erholen')}</span></summary><div class="week-day-content">${day.ex.length?'<p class="sub">'+sets+' '+I18n.translate('Sätze')+'</p>': '<p class="sub">'+I18n.translate('Ein freier Tag gehört zu deinem Plan. Du entscheidest, was dir guttut.')+'</p>'}${day.ex.map((exercise,i)=>`<div class="week-exercise"><span>${i+1}</span><div><b>${escapeHtml(exercise[0])}</b><small>${exercise[1]} ${I18n.translate('Sätze')} · ${escapeHtml(exercise[2])}${exercise[3]>0?' · '+escapeHtml(formatWeight(exercise[3])):''}</small>${exercise[6]?'<p>'+escapeHtml(exercise[6])+'</p>':''}</div></div>`).join('')}${day.ex.length?'<button class="btn" onclick="ForgeExperience.openWorkoutPreview(getActiveDays()['+index+'])">'+I18n.translate('Einheit ansehen')+'</button>':''}</div></details>`;
+  return `<details class="week-day-card ${isToday?'is-today':''}" ${isToday?'open':''}><summary><span class="badge ${escapeHtml(day.color)}">${escapeHtml(I18n.translate(day.name).slice(0,2))}</span><span class="week-day-copy"><b>${escapeHtml(I18n.translate(day.name))}</b><small>${escapeHtml(day.focus)}</small></span><span class="week-day-meta">${isToday?'<em>'+I18n.translate('Heute')+'</em>':''}${day.ex.length?day.ex.length+' '+I18n.translate('Übungen'):I18n.translate('Zeit zum Erholen')}</span></summary><div class="week-day-content">${day.ex.length?'<p class="sub">'+sets+' '+I18n.translate('Sätze')+'</p>': '<p class="sub">'+I18n.translate('Ein freier Tag gehört zu deinem Plan. Du entscheidest, was dir guttut.')+'</p>'}${day.ex.map((exercise,i)=>`<div class="week-exercise"><span>${i+1}</span><div><b>${escapeHtml(exercise[0])}</b><small>${exercise[1]} ${I18n.translate('Sätze')} · ${escapeHtml(exercise[2])}${exercise[3]>0?' · '+escapeHtml(formatWeight(exercise[3])):''}</small>${exercise[6]?'<p>'+escapeHtml(exercise[6])+'</p>':''}</div></div>`).join('')}${day.ex.length?'<button class="btn" onclick="ForgeExperience.openWorkoutPreview(getActiveDays()['+index+'])">'+I18n.translate('Einheit ansehen')+'</button>':''} <button type="button" class="text-action" onclick="openPlanEditor(getActivePlan().id,${index})">${I18n.translate('Bearbeiten')}</button></div></details>`;
  }).join('');
 }
 
@@ -44,10 +44,10 @@ function beginNewPlanDraft(name){
  document.getElementById('planEditModal').style.display='flex';switchEditDay(0);
 }
 
-function openPlanEditor(id){
+function openPlanEditor(id,dayIndex=0){
  const plan=data.allPlans.find(item=>item.id===id);if(!plan)return;
  editPlanCopy=JSON.parse(JSON.stringify(plan));editPlanSnapshot=JSON.stringify(plan);lastRemovedExercise=null;
- document.getElementById('editPlanName').value=plan.name;document.getElementById('planEditModal').style.display='flex';switchEditDay(0);
+ document.getElementById('editPlanName').value=plan.name;document.getElementById('planEditModal').style.display='flex';switchEditDay(dayIndex);
 }
 
 function closePlanEditor(force=false){
@@ -94,10 +94,13 @@ function moveEditEx(exIdx, dir) {
     arr[exIdx] = arr[exIdx+dir];
     arr[exIdx+dir] = temp;
     renderEditDay();
+    document.getElementById('editExName'+(exIdx+dir))?.focus();
 }
 function addExerciseToEdit() {
     editPlanCopy.days[currentEditDayIndex].ex.push(["Neue Übung/Cardio", 3, "10", 0, "", "", ""]);
     renderEditDay();
+    const added=document.getElementById("editExName"+(editPlanCopy.days[currentEditDayIndex].ex.length-1));
+    added?.focus();added?.select?.();
 }
 function savePlanEdit(){
  try{

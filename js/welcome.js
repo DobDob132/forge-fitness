@@ -33,12 +33,12 @@ function renderHomeActivity(){
   });
   root.replaceChildren(svg);
 }
-function renderHomeWelcome(){
-  const now=new Date(),hour=now.getHours();
+function renderHomeWelcome(now=new Date()){
+  const hour=now.getHours();
   const greeting=hour<11?'Guten Morgen.':'Schön, dass du da bist.';
   const setText=(id,text)=>{const element=document.getElementById(id);if(element)element.textContent=I18n.translate(text);};
   setText('homeGreeting',greeting);
-  const rest=today().ex.length===0;
+  const rest=today(now).ex.length===0;
   setText('homeHeroMessage',rest?'Zeit für dich. Auch ein ruhiger Tag darf Teil deines Plans sein.':'Bewegung, die dir guttut. Für mehr Kraft, Energie und Wohlbefinden in deinem Alltag.');
   const art=document.getElementById('homeHeroArt');
   if(art){
@@ -49,20 +49,23 @@ function renderHomeWelcome(){
   renderHomeActivity();
   const pips=document.getElementById('weekPips');
   if(!pips)return;
-  const monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-todayIndex());
-  const dates=new Set(data.logs.map(log=>new Date(log.date).toDateString()));
+  const calendar=homeWeekActivity(data.logs,now),current=todayIndex(now);
   const days=getActiveDays();
   pips.replaceChildren();
   for(let index=0;index<7;index++){
-    const date=new Date(monday);date.setDate(monday.getDate()+index);
-    const completed=dates.has(date.toDateString()),isRest=!days[index].ex.length;
-    const pip=document.createElement('div'),label=document.createElement('span'),dot=document.createElement('i');
-    pip.className='week-pip'+(completed?' is-done':isRest?' is-rest':'')+(index===todayIndex()?' is-today':'');
-    pip.setAttribute('role','listitem');
+    const {date,sessions}=calendar[index];
+    const completed=sessions>0,isRest=!days[index].ex.length,isToday=index===current;
+    const pip=document.createElement('button'),label=document.createElement('span'),dot=document.createElement('i');
+    pip.className='week-pip'+(completed?' is-done':isRest?' is-rest':'')+(isToday?' is-today':'');
+    pip.type='button';
+    pip.addEventListener('click',()=>openWeekDay(index));
+    if(isToday)pip.setAttribute('aria-current','date');
     label.textContent=date.toLocaleDateString(I18n.locale(),{weekday:'short'}).replace(/\.$/,'');
     dot.textContent=completed?'✓':isRest?'–':'·';
     dot.setAttribute('aria-hidden','true');
-    pip.setAttribute('aria-label',date.toLocaleDateString(I18n.locale(),{weekday:'long'})+': '+I18n.translate(completed?'Training gespeichert':isRest?'Pausentag':'Training geplant'));
+    const status=date.toLocaleDateString(I18n.locale(),{weekday:'long'})+': '+I18n.translate(completed?'Training gespeichert':isRest?'Pausentag':'Training geplant');
+    pip.setAttribute('aria-label',status);
+    pip.title=status;
     pip.append(label,dot);pips.append(pip);
   }
 }

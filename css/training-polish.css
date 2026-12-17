@@ -1,0 +1,64 @@
+/* Afterglow: calm editorial home, compact and legible workout. */
+:root{--training-ink:#fff1e9;--training-muted:#e7ccd3;--training-peach:#ffbf9d;--training-edge:#9e6d80}
+#installModal{z-index:340}
+#home .home-hero>.hero-copy{gap:clamp(18px,2.4vw,36px)}
+#home .hero-intro h1::after{width:48px;height:3px;margin:11px 0 0;border-radius:3px;transform:none}
+#home .hero-workout .sub{font-size:.875rem;line-height:1.45;color:var(--training-muted)}
+#home .home-actions .btn{min-height:46px;font-size:.875rem}
+#home .home-actions .btn.secondary{background:#312333;border-color:var(--training-edge);color:var(--training-ink)}
+#home .home-card-heading button,#home .week-heading button{min-width:44px;min-height:44px}
+#home .week-pip{appearance:none;min-width:0;min-height:48px;padding:5px 0;margin:0;border:1px solid transparent;border-radius:12px;background:transparent;cursor:pointer}
+#home .week-pip:hover{background:#76526833;border-color:var(--training-edge)}
+#home .week-legend{display:flex;flex-wrap:wrap;gap:3px 12px;margin:9px 0 0;color:var(--training-muted);font-size:.72rem;line-height:1.55}
+#home #weekList{display:grid;gap:6px}
+#home .home-week-day{appearance:none;box-sizing:border-box;width:100%;margin:0;padding:8px;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;min-height:54px;border:1px solid #634a5c;border-radius:12px;background:#3a2a3a;text-align:left;color:var(--training-ink);font:inherit;cursor:pointer}
+#home .home-week-day:hover{border-color:var(--training-edge);background:#493245}
+#home .home-week-day.is-today{background:#513548;border-color:#a97584}
+#home .home-week-copy{display:grid;gap:3px;min-width:0;line-height:1.28;overflow-wrap:anywhere}
+#home .home-week-copy b{font-size:.875rem}
+#home .home-week-copy small{color:var(--training-muted);font-size:.75rem}
+#plan .week-day-card{margin-block:8px;scroll-margin-block:86px}
+#plan .week-day-card>summary{min-height:62px}
+#plan .week-day-card[open]>summary{background:#bb869a15}
+#plan .week-day-meta{color:var(--training-muted)}
+#plan .week-day-content>.btn{min-height:46px}
+#workout .session-main :is(#workStep,#pauseWorkStep){font-variant-numeric:tabular-nums;color:var(--training-peach);font-weight:650}
+#workout .session-main .time{font-variant-numeric:tabular-nums;line-height:1.1}
+#workout .session-main #workTarget{color:var(--training-muted)}
+#workout .session-main .workout-entry-field{min-width:0}
+#workout .session-main .workout-entry-field .input{width:100%;min-width:0;border-color:var(--training-edge);color:var(--training-ink);font-variant-numeric:tabular-nums}
+#workout .session-main #finishSetBtn,#workout .session-main #pausePhase .timer>.btn{min-height:50px;font-size:.9375rem}
+#workout .session-main #setControls>.btn.secondary,#workout .session-tools .workout-exit .btn,#workout .session-main .timer .controls>.btn{min-height:44px}
+#workout .session-tools>summary{min-height:44px;align-content:center}
+:is(#home,#plan,#workout,#workoutPreviewModal,.modal,.top) :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid var(--training-peach);outline-offset:3px}
+#plan .week-day-card>summary:focus-visible{outline-offset:-4px}
+@media(min-width:761px){#home .home-hero,#home .home-hero>.hero-copy{min-height:clamp(415px,62vh,545px)}}
+@media(max-width:760px){
+  #home .home-hero,#home .home-hero>.hero-copy{min-height:clamp(340px,59svh,460px)}
+  #home .home-hero>.hero-copy{padding:clamp(16px,5vw,24px)}
+  #home .home-hero::after{background:linear-gradient(0deg,#241727fd 0%,#241727e8 41%,#24172766 76%,#24172714 100%)}
+  #home .hero-intro h1{font-size:clamp(28px,8vw,38px);margin-bottom:8px}
+  #home .hero-message{line-height:1.4}
+  #home .hero-workout{box-shadow:none}
+  #workout .session-scene{display:none}
+  #workout .session-workspace{padding:clamp(15px,4.5vw,21px)}
+  #workout .session-cue{font-size:.875rem;margin:5px 0 10px}
+  #workout .session-main .progressbar{margin:10px 0 14px}
+  #workout .session-main #workName{margin:5px 0 8px;font-size:clamp(24px,7vw,32px)}
+  #workout .session-main #workWeight{margin:8px 0}
+  #workout .session-main .workout-hints{margin:6px 0 12px}
+  #workout .session-main #setControls,#workout .session-tools{margin-top:14px}
+  #workout .session-main .mobile-target-buttons button{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  #home .hero-art,#home .home-grid>.card,#plan .week-day-content{animation:none!important}
+  #home .home-goal .progressbar i{transition:none}
+}
+.last-set-context:not(.hidden){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;margin:12px 0;border:1px solid #aa81925f;border-radius:12px;background:#1f172344;text-align:left}
+.last-set-context div{display:grid;gap:3px;line-height:1.26}
+.last-set-context span{color:var(--training-muted);font-size:.75rem}
+.last-set-context strong{font-size:.95rem;font-weight:650;font-variant-numeric:tabular-nums}
+.last-set-context button{min-height:44px;min-width:94px;white-space:nowrap}
+@media(min-width:761px){
+}
+@media(max-width:360px){.last-set-context{padding:7px 8px;gap:7px}}

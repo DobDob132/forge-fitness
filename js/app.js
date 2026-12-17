@@ -13,11 +13,12 @@ function show(id,btn){
 }
 
 function renderHome(){
+    const now=new Date(),currentDayIndex=todayIndex(now);
     renderXP();
-    renderHomeWelcome();
+    renderHomeWelcome(now);
     renderActivityTemplates();
-    let d=today(); let days = getActiveDays();
-    document.getElementById("todayLabel").textContent=I18n.translate(d.name)+" · "+new Date().toLocaleDateString(I18n.locale(),{day:"2-digit",month:"2-digit",year:"numeric"});
+    const d=today(now),days=getActiveDays(),calendar=homeWeekActivity(data.logs,now);
+    document.getElementById("todayLabel").textContent=I18n.translate(d.name)+" · "+now.toLocaleDateString(I18n.locale(),{day:"2-digit",month:"2-digit",year:"numeric"});
     document.getElementById("todayTitle").textContent=I18n.translate(d.focus);
     document.getElementById("todaySub").textContent=I18n.translate(d.ex.length?`${d.ex.reduce((a,e)=>a+(Number(e[1])||1),0)} Sätze`:"Heute ist Zeit zum Erholen. Du entscheidest, was dir guttut.");
     const startButton=document.getElementById('homeStartWorkout');
@@ -36,9 +37,25 @@ function renderHome(){
     const resume=document.getElementById("resumeWorkoutCard");resume.classList.toggle("hidden",!data.activeWorkout);
     if(data.activeWorkout)document.getElementById("resumeWorkoutText").textContent=I18n.translate(`${data.activeWorkout.dayName} · Übung ${data.activeWorkout.exercise+1}`);
     
-    document.getElementById("weekList").innerHTML=days.map((x,i)=>{const day=I18n.translate(x.name);return `<div class="day ${i===todayIndex()?'is-today':''}"><div class="badge ${escapeHtml(x.color)}">${escapeHtml(day.slice(0,2))}</div><div><b>${escapeHtml(I18n.translate(x.focus))}</b><small>${escapeHtml(I18n.translate(x.ex.length?` · ${x.ex.length} Übungen`:" · Pause"))}</small></div><span class="tag">${i===todayIndex()?I18n.translate("HEUTE"):escapeHtml(day)}</span></div>`}).join("");
+    document.getElementById("weekList").innerHTML=days.map((day,index)=>{
+      const date=calendar[index].date;
+      const name=date.toLocaleDateString(I18n.locale(),{weekday:'long'});
+      const short=date.toLocaleDateString(I18n.locale(),{weekday:'short'}).replace(/\.$/,'');
+      const isToday=index===currentDayIndex;
+      const description=day.ex.length?[I18n.translate(day.focus),day.ex.length+' '+I18n.translate('Übungen')].join(' · '):I18n.translate('Pausentag');
+      return `<button type="button" class="day home-week-day ${isToday?'is-today':''}" ${isToday?'aria-current="date"':''} onclick="openWeekDay(${index})"><span class="badge ${escapeHtml(day.color)}" aria-hidden="true">${escapeHtml(short)}</span><span class="home-week-copy"><b>${escapeHtml(name)}</b><small>${escapeHtml(description)}</small></span><span class="tag">${isToday?I18n.translate('Heute'):escapeHtml(date.toLocaleDateString(I18n.locale(),{day:'2-digit',month:'2-digit'}))}</span></button>`;
+    }).join('');
+}
 
-
+function openWeekDay(index){
+  if(!Number.isInteger(index)||index<0||index>6)return;
+  const button=document.querySelector('#nav button[data-screen="plan"]');
+  if(!ForgeExperience.navigate('plan',button))return;
+  const cards=[...document.querySelectorAll('#fullPlan .week-day-card')];
+  const day=cards[index];
+  if(!day)return;
+  cards.forEach((card,i)=>{card.open=i===index;});
+  requestAnimationFrame(()=>{day.scrollIntoView({block:'start'});day.querySelector('summary')?.focus({preventScroll:true});});
 }
 
 function showHome(){show("home")}

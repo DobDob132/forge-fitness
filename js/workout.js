@@ -56,12 +56,12 @@ function beginLifting() {
     snapshotWorkout('lifting');
 }
 
-function snapshotWorkout(phase='lifting'){
+function snapshotWorkout(phase='lifting',captureInputs=true){
   if(!state.day)return;
-  data.activeWorkout={planId:data.activePlanId,dayId:state.day.id,dayName:state.day.name,focus:state.day.focus,exercise:state.exercise,set:state.set,setsDone:state.setsDone,started:state.started,phase,nextWeight:state.nextWeight,draftWeight:document.getElementById('weightInput')?.value||'',draftReps:document.getElementById('repInput')?.value||'',workoutXp:state.workoutXp||0,xpBaseline:state.xpBaseline};
+  data.activeWorkout={planId:data.activePlanId,dayId:state.day.id,dayName:state.day.name,focus:state.day.focus,exercise:state.exercise,set:state.set,setsDone:state.setsDone,started:state.started,phase,nextWeight:state.nextWeight,draftWeight:captureInputs?(document.getElementById('weightInput')?.value||''):'',draftReps:captureInputs?(document.getElementById('repInput')?.value||''):'',workoutXp:state.workoutXp||0,xpBaseline:state.xpBaseline};
   data.activeWorkout.day=JSON.parse(JSON.stringify(state.day));
   data.activeWorkout.elapsedMs=Math.max(0,Date.now()-state.started);
-  saveData();
+  return saveData();
 }
 function saveWorkoutDraftInputs(){snapshotWorkout('lifting')}
 function resumeWorkout(){
@@ -144,8 +144,9 @@ function renderWorkout(){
   const suggestedResult=progression?.target?formatShortcutResult(progression.target,progression.kind):'';
   const minKey=normalizeShortcutKey(data.settings.shortcutMin,'d').toUpperCase(),maxKey=normalizeShortcutKey(data.settings.shortcutMax,'f').toUpperCase(),bounds=exerciseTargetBounds(e);
   const resultLabel=bounds?.kind==='seconds'?'Zeit / Ergebnis':isPerSide?'Wiederholungen pro Seite':bounds?.kind==='reps'?'Wiederholungen':'Wiederholungen / Info',resultUnit=bounds?.kind==='seconds'?'Sek.':bounds?.kind==='reps'?'Wdh.':'';
-  const mobileTargets=bounds?`<div class="mobile-target-buttons" aria-label="Ziel direkt eintragen">${bounds.isRange?`<button type="button" onclick="applyWorkoutShortcut('min')"><b>${formatShortcutButton(bounds.min,bounds.kind)}</b><small>${escapeHtml(minKey)} · Satz abschließen</small></button>`:''}<button type="button" onclick="applyWorkoutShortcut('max')"><b>${formatShortcutButton(bounds.max,bounds.kind)}</b><small>${escapeHtml(maxKey)} · Satz abschließen</small></button></div>`:'';
-  document.getElementById("setInputs").innerHTML=`<div class="inputs"><label class="workout-entry-field" for="weightInput"><span>Gewicht <b>${weightUnit()}</b></span><input class="input" id="weightInput" type="number" step=".5" value="${isCardio ? 0 : escapeHtml(toDisplayWeight(suggestedWeight))}" placeholder="${weightUnit()}" oninput="saveWorkoutDraftInputs()"></label><label class="workout-entry-field" for="repInput"><span>${resultLabel}${resultUnit?` <b>${resultUnit}</b>`:''}</span><input class="input" id="repInput" type="text" value="${escapeHtml(suggestedResult)}" placeholder="${isPerSide ? 'Wdh. pro Seite' : targetSeconds ? 'Ergebnis / Info' : 'Wdh. / Info'}" oninput="saveWorkoutDraftInputs()">${bounds?`<span class="workout-shortcuts" aria-label="Tastenkürzel"><span><kbd>${escapeHtml(minKey)}</kbd> Minimum &amp; Pause</span><span><kbd>${escapeHtml(maxKey)}</kbd> Maximum &amp; Pause</span></span>`:''}</label></div>${mobileTargets}`;
+  const mobileTargets=bounds?`<div class="mobile-target-buttons" aria-label="Ziel direkt eintragen">${bounds.isRange?`<button type="button" onclick="applyWorkoutShortcut('min')"><b>${formatShortcutButton(bounds.min,bounds.kind)}</b><small>${escapeHtml(minKey)} · ${I18n.translate('Satz abschließen')}</small></button>`:''}<button type="button" onclick="applyWorkoutShortcut('max')"><b>${formatShortcutButton(bounds.max,bounds.kind)}</b><small>${escapeHtml(maxKey)} · ${I18n.translate('Satz abschließen')}</small></button></div>`:'';
+  document.getElementById("setInputs").innerHTML=`<div class="inputs"><label class="workout-entry-field" for="weightInput"><span>Gewicht <b>${weightUnit()}</b></span><input class="input" id="weightInput" type="number" step=".5" value="${isCardio ? 0 : escapeHtml(toDisplayWeight(suggestedWeight))}" placeholder="${weightUnit()}" oninput="saveWorkoutDraftInputs()"></label><label class="workout-entry-field" for="repInput"><span>${resultLabel}${resultUnit?` <b>${resultUnit}</b>`:''}</span><input class="input" id="repInput" type="text" ${bounds?.kind==='reps'?'inputmode="numeric"':''} value="${escapeHtml(suggestedResult)}" placeholder="${isPerSide ? 'Wdh. pro Seite' : targetSeconds ? 'Ergebnis / Info' : 'Wdh. / Info'}" oninput="saveWorkoutDraftInputs()">${bounds?`<span class="workout-shortcuts" aria-label="Tastenkürzel"><span><kbd>${escapeHtml(minKey)}</kbd> Minimum &amp; Pause</span><span><kbd>${escapeHtml(maxKey)}</kbd> Maximum &amp; Pause</span></span>`:''}</label></div>${mobileTargets}`;
+  renderLastSetContext(e);
   resetExerciseTimerCompletionUI();
   const exerciseTimer=document.getElementById('exerciseTimer');exerciseTimer.classList.toggle('hidden',!targetSeconds);
   if(targetSeconds){state.exerciseTimer=targetSeconds;state.exerciseTimerMax=targetSeconds;state.exerciseTimerPaused=true;document.getElementById('exerciseTimerInput').value=targetSeconds;updateExerciseTimerUI();}
@@ -154,6 +155,43 @@ function renderWorkout(){
   
   document.getElementById("activePhase").classList.remove("hidden");
   document.getElementById("pausePhase").classList.add("hidden");
+}
+
+function findComparableSet(exercise, logs) {
+  const name=exercise[0], matches=entry=>{
+    if(entry.name!==name||!String(entry.reps??'').trim())return false;
+    const result=String(entry.reps).trim(), bounds=exerciseTargetBounds(exercise);
+    if(bounds?.kind==='reps')return /^\d+$/.test(result);
+    if(bounds?.kind==='seconds')return /^\d+(?:[.,]\d+)?\s*(?:s|sek\.?|sec\.?)$/i.test(result);
+    return true;
+  };
+  let previous=null,newest=-Infinity;
+  for(let i=logs.length-1;i>=0;i--){
+    const log=logs[i],time=Date.parse(log.date);
+    if(log.type==='activity'||!Number.isFinite(time)||time<=newest)continue;
+    const entries=log.entries||[];
+    for(let j=entries.length-1;j>=0;j--){
+      if(!matches(entries[j]))continue;
+      previous=entries[j];newest=time;break;
+    }
+  }
+  return previous;
+}
+
+function renderLastSetContext(exercise){
+  const row=document.getElementById('lastSetContext');
+  if(!row)return;
+  const previous=findComparableSet(exercise,data.logs);
+  row.classList.toggle('hidden',!previous);
+  if(!previous)return;
+  const w=Number(previous.weight)||0,r=String(previous.reps).trim(),bounds=exerciseTargetBounds(exercise);
+  document.getElementById('lastSetValue').textContent=(w>0?formatWeight(w)+' × ':'')+r+(bounds?.kind==='reps'?' '+I18n.translate('Wdh.'):'');
+  document.getElementById('useLastSet').onclick=()=>{
+    if(!state.day||state.day.ex[state.exercise]!==exercise)return;
+    document.getElementById('weightInput').value=toDisplayWeight(w);
+    const input=document.getElementById('repInput');input.value=r;
+    saveWorkoutDraftInputs();input.focus();
+  };
 }
 
 function formatShortcutResult(value,kind){return kind==='seconds'?`${value} Sek.`:String(value);}
@@ -168,7 +206,9 @@ async function applyWorkoutShortcut(which){
   shortcutSubmitting=true;try{await finishSet();}finally{shortcutSubmitting=false;}return true;
 }
 document.addEventListener?.('keydown',event=>{
-  if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||!state.day)return;
+  if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||!state.day)return;
+  // A shortcut must never commit a set while someone is typing its result.
+  if(event.target?.isContentEditable||event.target?.closest?.('input, textarea, select, [role="textbox"], [contenteditable="true"]'))return;
   const workout=document.getElementById('workout'),active=document.getElementById('activePhase');
   if(!workout||workout.classList.contains('hidden')||!active||active.classList.contains('hidden')||document.querySelector('.modal[style*="display: flex"]'))return;
   const key=String(event.key||'').toLowerCase(),minimum=normalizeShortcutKey(data.settings.shortcutMin,'d'),maximum=normalizeShortcutKey(data.settings.shortcutMax,'f');
@@ -198,11 +238,16 @@ async function finishSet(){
   setSubmitting=true;
   const workout=state;
   try{
-  let e=state.day.ex[state.exercise], w=fromDisplayWeight(+document.getElementById("weightInput").value||0), r=document.getElementById("repInput").value||"";
+  let e=state.day.ex[state.exercise], w=fromDisplayWeight(+document.getElementById("weightInput").value||0), r=document.getElementById("repInput").value.trim();
   if(!r){toast("Bitte Ausführung eintragen");return}
-  if(!Number.isFinite(w)||w<0||w>10000||r.length>500){toast('Bitte ein gültiges Gewicht und Satzergebnis eingeben.');return;}
+  const weightField=document.getElementById("weightInput");
+  if(weightField.validity?.badInput||!Number.isFinite(w)||w<0||w>10000||r.length>500){toast('Bitte ein gültiges Gewicht und Satzergebnis eingeben.');return;}
+  if(exerciseTargetBounds(e)?.kind==='reps'&&!/^\d+$/.test(r)){
+    toast(I18n.translate('Bitte eine ganze Zahl für die Wiederholungen eingeben.'));
+    document.getElementById('repInput').focus?.();return;
+  }
   data.current=data.current||[];
-  lastSetBackup={ kind:'completed', exercise:state.exercise, set:state.set, setsDone:state.setsDone, nextWeight:state.nextWeight, currentLength:data.current.length, xpState:captureXPState(), workoutXp:state.workoutXp||0 };
+  lastSetBackup={ kind:'completed', exercise:state.exercise, set:state.set, setsDone:state.setsDone, nextWeight:state.nextWeight, currentLength:data.current.length, xpState:captureXPState(), workoutXp:state.workoutXp||0, draftWeight:weightField.value, draftReps:r };
   const xpBefore=Number(data.xp)||0;
   
   const current1RM=estimated1RM(w,r),prevBest=best1RM(data.logs,e[0]);
@@ -219,8 +264,8 @@ async function finishSet(){
   if(state.set>=e[1]){state.set=0; state.exercise++; state.nextWeight=null; isExerciseDone = true;}
   
   const completed=state.exercise>=state.day.ex.length;
-  if(!completed){snapshotWorkout('lifting');await saveData();}
-  if(state!==workout)return;
+  if(!completed)await snapshotWorkout('lifting',false);
+  if(state!==workout||!state.day||state.finishing)return;
   document.getElementById("undoBtn").style.display="inline-block";
   if(completed){ await finishWorkout(); }
   else{ preparePauseSignals();startPause(isExerciseDone ? data.settings.pause + 30 : data.settings.pause); }
@@ -234,10 +279,13 @@ async function undoLastSet(){
   if(lastSetBackup.kind==='completed')restoreXPState(lastSetBackup.xpState);
   state.exercise=lastSetBackup.exercise; state.set=lastSetBackup.set; state.setsDone=lastSetBackup.setsDone; state.nextWeight=lastSetBackup.nextWeight??null;
   state.workoutXp=lastSetBackup.workoutXp||0;
+  const {draftWeight,draftReps}=lastSetBackup;
   lastSetBackup=null;
   document.getElementById("undoBtn").style.display="none";
   renderWorkout();
-  if(state.exercise<state.day.ex.length)snapshotWorkout('lifting');
+  if(typeof draftWeight==='string')document.getElementById('weightInput').value=draftWeight;
+  if(typeof draftReps==='string')document.getElementById('repInput').value=draftReps;
+  if(state.exercise<state.day.ex.length)await snapshotWorkout('lifting');
 }
 
 function skipSet(){
@@ -246,7 +294,7 @@ function skipSet(){
   lastSetBackup={ kind:'skipped', exercise:state.exercise, set:state.set, setsDone:state.setsDone, nextWeight:state.nextWeight, currentLength:(data.current||[]).length, workoutXp:state.workoutXp||0 };
   state.set++;
   if(state.set>=state.day.ex[state.exercise][1]){state.set=0; state.exercise++;state.nextWeight=null;}
-  if(state.exercise<state.day.ex.length)snapshotWorkout('lifting');
+  if(state.exercise<state.day.ex.length)snapshotWorkout('lifting',false);
   document.getElementById("undoBtn").style.display="inline-block";
   if(state.exercise>=state.day.ex.length) finishWorkout(); else renderWorkout();
 }
@@ -292,5 +340,5 @@ async function updateWorkoutEffort(){
 function saveAndExit(){
   if(!state.day)return;
   const phase=document.getElementById('warmupPhase').classList.contains('hidden')?'lifting':'warmup';
-  clearInterval(state.interval);state.timerEndsAt=0;clearExerciseTimer();snapshotWorkout(phase);state.day=null;releaseWakeLock();showHome();toast(I18n.translate('Training gespeichert.'));
+  const captureInputs=!state.timerEndsAt;clearInterval(state.interval);state.timerEndsAt=0;clearExerciseTimer();snapshotWorkout(phase,captureInputs);state.day=null;releaseWakeLock();showHome();toast(I18n.translate('Training gespeichert.'));
 }

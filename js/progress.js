@@ -1,3 +1,4 @@
+let openedHistoryRecord=null;
 function open1RM() {
     document.getElementById("rm_weight").value = "";
     document.getElementById("rm_reps").value = "";
@@ -183,8 +184,8 @@ function historyRecord(log,index){
 }
 function renderHistory(){
   const day=document.getElementById('historyDayFilter')?.value||'',month=document.getElementById('historyMonthFilter')?.value||'';
-  const last7Start=new Date();last7Start.setHours(0,0,0,0);last7Start.setDate(last7Start.getDate()-6);
-  const logs=data.logs.map((log,index)=>({log,index,key:localDateKey(log.date)})).filter(item=>day?item.key===day:month?item.key.startsWith(month):historyPreset==='last7'?new Date(item.log.date)>=last7Start:true).sort((a,b)=>new Date(b.log.date)-new Date(a.log.date));
+  const now=new Date(),last7Start=new Date(now);last7Start.setHours(0,0,0,0);last7Start.setDate(last7Start.getDate()-6);
+  const logs=data.logs.map((log,index)=>({log,index,key:localDateKey(log.date)})).filter(item=>day?item.key===day:month?item.key.startsWith(month):historyPreset==='last7'?new Date(item.log.date)>=last7Start&&new Date(item.log.date)<=now:true).sort((a,b)=>new Date(b.log.date)-new Date(a.log.date));
   updateHistoryFilterUI();
   if(!logs.length){document.getElementById('historyList').innerHTML="<div class='sub history-empty'>Keine Trainings für diesen Zeitraum gefunden.</div>";return;}
   const years=new Map();
@@ -205,7 +206,10 @@ function updateHistoryFilterUI(){
   if(day)label=`📅 ${new Date(`${day}T12:00:00`).toLocaleDateString(I18n.locale(),{day:'2-digit',month:'long',year:'numeric'})}`;else if(month)label=`🗓️ ${new Date(`${month}-01T12:00:00`).toLocaleDateString(I18n.locale(),{month:'long',year:'numeric'})}`;else if(historyPreset==='last7')label='📅 Letzte 7 Tage';
   summary?.classList.toggle('hidden',!active);if(summary)summary.innerHTML=active?`<span>${escapeHtml(label)}</span><button type="button" onclick="clearHistoryFilters()" aria-label="Filter entfernen">✕</button>`:'';
   button?.querySelector('.filter-dot')?.classList.toggle('hidden',!active);
-  document.querySelectorAll('[data-history-preset]').forEach(item=>item.classList.toggle('active',(day&&item.dataset.historyPreset==='today')||(month&&item.dataset.historyPreset==='month')||(!day&&!month&&item.dataset.historyPreset===historyPreset)));
+  document.querySelectorAll('[data-history-preset]').forEach(item=>{
+    const pressed=item.dataset.historyPreset===historyPreset;
+    item.classList.toggle('active',pressed);item.setAttribute('aria-pressed',String(pressed));
+  });
 }
 function filterHistoryByDay(value){const month=document.getElementById('historyMonthFilter');if(value&&month)month.value='';historyPreset=value?'day':'all';renderHistory();}
 function filterHistoryByMonth(value){const day=document.getElementById('historyDayFilter');if(value&&day)day.value='';historyPreset=value?'customMonth':'all';renderHistory();}
@@ -213,6 +217,8 @@ function clearHistoryFilters(){const day=document.getElementById('historyDayFilt
 
 function showHistoryDetail(idx){
   let l = data.logs[idx];
+  if(!l)return;
+  openedHistoryRecord=l;
   let d = new Date(l.date).toLocaleDateString(I18n.locale(),{day:"2-digit",month:"2-digit",year:"numeric", hour:"2-digit", minute:"2-digit"});
   document.getElementById("histTitle").textContent = `${I18n.translate(l.plan)} (${I18n.translate(l.focus)})`;
   
@@ -237,13 +243,19 @@ function showHistoryDetail(idx){
   html += `</div>`;
   
   document.getElementById("histDetails").innerHTML = html;
-  document.getElementById("histActions").innerHTML = `<button class="btn secondary" style="border-color:#3a1b1c; color:#ff7272; width:100%;" onclick="deleteHistoryEntry(${idx})">🗑️ Dieses Training löschen</button>`;
+  document.getElementById("histActions").innerHTML = `<button class="btn secondary" style="border-color:#3a1b1c; color:#ff7272; width:100%;" onclick="deleteHistoryEntry()">🗑️ Dieses Training löschen</button>`;
   document.getElementById("historyModal").style.display="flex";
 }
 
-async function deleteHistoryEntry(idx) {
+async function deleteHistoryEntry() {
+    const index=data.logs.indexOf(openedHistoryRecord);
+    if(index<0){
+        document.getElementById("historyModal").style.display="none";
+        renderHistory();toast(I18n.translate("Die Trainingsliste wurde aktualisiert."));return;
+    }
     if(confirm("Möchtest du dieses Training wirklich löschen? Die XP bleiben erhalten; Statistiken und Rekorde werden aus den verbleibenden Trainings neu berechnet.")) {
-        data.logs.splice(idx, 1);
+        data.logs.splice(index, 1);
+        openedHistoryRecord=null;
         await saveData();
         await ForgeSocial.syncProgress().catch(()=>{});
         document.getElementById("historyModal").style.display="none";

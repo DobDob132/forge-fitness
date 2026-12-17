@@ -41,8 +41,9 @@ function startPause(sec){
   clearInterval(state.interval);state.interval=setInterval(tickPauseTimer,250);tickPauseTimer();
 }
 function tickPauseTimer(){
+  if(!state.timerEndsAt&&!state.paused)return;
   state.timer=timerRemaining();updateTimerUI();
-  if(state.timer<=0){clearInterval(state.interval);notifyPauseEnd();renderWorkout();}
+  if(state.timer<=0){endPauseEarly();notifyPauseEnd();}
 }
 function updateTimerUI(){
   document.getElementById('pauseTime').textContent=fmt(state.timer);
@@ -54,7 +55,7 @@ function toggleTimer(){
 }
 function adjustTimer(sec){state.timer=Math.max(0,timerRemaining()+sec);state.timerMax=Math.max(1,state.timerMax+sec);if(!state.paused)state.timerEndsAt=Date.now()+state.timer*1000;updateTimerUI();if(state.timer<=0)endPauseEarly();}
 function setPauseTime(sec){state.timer=Math.max(0,Number(sec)||0);state.timerMax=Math.max(1,state.timer);if(!state.paused)state.timerEndsAt=Date.now()+state.timer*1000;updateTimerUI();}
-function endPauseEarly(){clearInterval(state.interval);state.timer=0;renderWorkout();}
+function endPauseEarly(){clearInterval(state.interval);state.interval=null;state.timerEndsAt=0;state.timer=0;state.paused=false;renderWorkout();}
 
 function parseExerciseDuration(target){
   const match=String(target).toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(min(?:ute[ns]?)?|sek(?:unde[ns]?)?|sec(?:ond[sc]?)?|s)\b/);
