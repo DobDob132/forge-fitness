@@ -1,9 +1,12 @@
 let settingsDirty=false,settingsActiveTab='general';
 function openSettings(){
+  document.getElementById('progressionEnabled').checked=data.settings.progressionEnabled!==false;
+  document.getElementById('unitSetting').disabled=!!state.day;
   const recover=document.getElementById('downloadRecoveryButton');
   if(recover)recover.classList.toggle('hidden',!ForgeStore.latestRecovery());
   document.getElementById("pauseSetting").value=data.settings.pause;
-  document.getElementById("customPauses").value=data.settings.customPauses || "30, 60, 90, 120";
+  document.getElementById('exercisePauseSetting').value=data.settings.exercisePause??Math.min(3600,data.settings.pause+30);
+  document.getElementById('bodySettings').open=false;
   document.getElementById("warmupSetting").value=data.settings.warmup || "nein";
   document.getElementById("warmupType").value=data.settings.warmupType || "Rudern";
   document.getElementById("wakeLockSetting").checked=data.settings.keepAwake!==false;
@@ -46,6 +49,8 @@ function searchSettings(value){
   const query=String(value||'').trim().toLocaleLowerCase();
   document.querySelectorAll('[data-settings-tab]').forEach(button=>button.classList.toggle('searching',!!query));
   if(!query){openSettingsTab(settingsActiveTab,true);return;}
+  const body=document.getElementById('bodySettings');
+  if(body.textContent.toLocaleLowerCase().includes(query))body.open=true;
   document.querySelectorAll('[data-settings-panel]').forEach(panel=>panel.classList.toggle('hidden',!panel.textContent.toLocaleLowerCase().includes(query)));
 }
 function renderSignalDiagnostics(){
@@ -54,17 +59,23 @@ function renderSignalDiagnostics(){
   const items=[['Vibration',vibration&&!ios,ios?'Auf iPhone/iPad nicht verfügbar':vibration?'Verfügbar':'Nicht verfügbar'],['Signalton',audio,audio?'Verfügbar':'Nicht verfügbar'],['Display aktiv halten',wake,wake?'Verfügbar':'Nicht verfügbar'],['Installierter App-Modus',standalone,standalone?'Aktiv':'Im Browser geöffnet']];
   container.innerHTML=`<div class="setting-group-title">Geräte-Diagnose</div>${items.map(([name,ok,detail])=>`<div class="diagnostic-row"><span class="diagnostic-dot ${ok?'ok':'warn'}"></span><b>${name}</b><small>${detail}</small></div>`).join('')}${ios?'<p class="diagnostic-warning">iOS stellt Webseiten keine normale Vibrationsfunktion bereit. FORGE nutzt deshalb den visuellen Hinweis und auf Wunsch den Signalton.</p>':'<p class="account-note">Lautlos- oder Nicht-stören-Modus und Systemeinstellungen können Vibration trotz Browser-Unterstützung blockieren.</p>'}`;
 }
-function saveSettings(){
+async function saveSettings(){
   const shortcutMin=normalizeShortcutKey(document.getElementById("shortcutMinSetting").value,'d'),shortcutMax=normalizeShortcutKey(document.getElementById("shortcutMaxSetting").value,'f');
   if(shortcutMin===shortcutMax){toast("Bitte zwei unterschiedliche Buchstaben wählen");return;}
   const pauseField=document.getElementById('pauseSetting'),pause=Number(pauseField.value);
   if(!pauseField.value.trim()||!Number.isInteger(pause)||pause<1||pause>3600){
     toast(I18n.translate('Die Pause muss zwischen 1 und 3600 Sekunden liegen.'));
-    pauseField.focus();
+    openSettingsTab("training",true);pauseField.focus();
     return;
   }
+  const exerciseField=document.getElementById('exercisePauseSetting'),exercisePause=Number(exerciseField.value);
+  if(!Number.isInteger(exercisePause)||exercisePause<1||exercisePause>3600){
+    openSettingsTab('training',true);exerciseField.focus();
+    toast('Die Übungspause muss zwischen 1 und 3600 Sekunden liegen.');return;
+  }
+  data.settings.progressionEnabled=document.getElementById('progressionEnabled').checked;
   data.settings.pause=pause;
-  data.settings.customPauses=document.getElementById("customPauses").value;
+  data.settings.exercisePause=exercisePause;
   data.settings.warmup=document.getElementById("warmupSetting").value;
   data.settings.warmupType=document.getElementById("warmupType").value;
   data.settings.keepAwake=document.getElementById("wakeLockSetting").checked;
@@ -73,7 +84,9 @@ function saveSettings(){
   data.settings.vibrationPattern=document.getElementById("vibrationPatternSetting").value;
   data.settings.vibrationFallbackSound=document.getElementById("fallbackSoundSetting").checked;
   data.settings.visualPauseAlert=document.getElementById("visualPauseAlertSetting").checked;
-  data.settings.unit=document.getElementById("unitSetting").value;
+  const unit=document.getElementById("unitSetting").value;
+  if(state.day&&unit!==data.settings.unit)toast('Einheit erst nach dem Training änderbar.');
+  else data.settings.unit=unit;
   data.settings.weeklyGoal=Math.max(1,Math.min(14,Math.round(+document.getElementById("weeklyGoalSetting").value)||3));
   data.settings.shortcutMin=shortcutMin;
   data.settings.shortcutMax=shortcutMax;
@@ -84,14 +97,18 @@ function saveSettings(){
   data.settings.strengthIntensity=document.getElementById('strengthIntensity').value;
   data.settings.language=document.getElementById("languageSetting").value;
   I18n.setLanguage(data.settings.language);
-  settingsDirty=false;renderSettingsDirty();saveData(); document.getElementById("settingsModal").style.display="none"; toast("Einstellungen gespeichert");
+  try{await saveData();}catch{return;}
+  settingsDirty=false;renderSettingsDirty();document.getElementById("settingsModal").style.display="none";
+  if(!document.getElementById('progress').classList.contains('hidden'))renderProgress();
+  if(!document.getElementById('plan').classList.contains('hidden'))renderPlan();
+  toast("Einstellungen gespeichert");
 }
 function downloadForgeJson(payload,name){
   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
   const a=document.createElement('a'),url=URL.createObjectURL(blob);
   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function exportData(){downloadForgeJson(data,'forge_backup.json');}
+function exportData(){downloadForgeJson(data,'FORGE-2.0.json');}
 function downloadRecoveryBackup(){
   const backup=ForgeStore.latestRecovery();
   if(!backup){toast('Keine lesbare Sicherung gefunden.');return;}

@@ -1,4 +1,4 @@
-function addXP(amount, reason) {
+function addXP(amount, reason,notify=true) {
     if(amount <= 0) return;
     data.xp += amount;
     data.xpHistory.unshift({date: new Date().toISOString(), reason, amount});
@@ -8,9 +8,9 @@ function addXP(amount, reason) {
     let newLevel = Math.floor(Math.pow(data.xp / 100, 0.5)) + 1;
     if(newLevel > data.level) {
         data.level = newLevel;
-        toast(I18n.translate(`🎉 LEVEL UP! Du bist jetzt Level ${newLevel}!`));
+        if(notify)toast(I18n.translate(`🎉 LEVEL UP! Du bist jetzt Level ${newLevel}!`));
     }
-    saveData();
+    // The calling operation writes XP and its corresponding record together.
 }
 
 function captureXPState() {
@@ -36,12 +36,14 @@ function renderXP() {
     let prevXp = Math.pow(data.level - 1, 2) * 100;
     document.getElementById("nextXpText").textContent = nextXp;
     
+    const label=document.getElementById("levelRemaining");
+    if(label)label.textContent=Math.ceil(nextXp-data.xp)+' '+I18n.translate('XP bis Level')+' '+(data.level+1);
     let progress = ((data.xp - prevXp) / (nextXp - prevXp)) * 100;
     document.getElementById("xpBarFill").style.width = Math.min(100, Math.max(0, progress)) + "%";
 }
 
-function checkMilestones() {
-    let vol = data.logs.reduce((sum, log) => sum + (log.entries||[]).reduce((s, e) => s + ((Number(e.weight)||0) * (Number(e.reps)||0)), 0), 0);
+function checkMilestones(persist=true,notify=true) {
+    let vol = data.logs.reduce((sum, log) => sum + (log.entries||[]).reduce((s, e) => s + entryVolume(e), 0), 0);
     let stats = {
         workouts: data.logs.length,
         streak: streak(),
@@ -58,17 +60,18 @@ function checkMilestones() {
             let current = stats[m.type] || 0;
             if (current >= m.req) {
                 data.claimedMilestones.push(m.id);
-                addXP(m.xp, `Meilenstein: ${m.title}`);
-                toast(`${I18n.translate('🏆 Meilenstein erreicht:')} ${I18n.translate(m.title)}!`);
+                addXP(m.xp, `Meilenstein: ${m.title}`,notify);
+                if(notify)toast(`${I18n.translate('🏆 Meilenstein erreicht:')} ${I18n.translate(m.title)}!`);
                 earned = true;
             }
         }
     });
-    if(earned) saveData();
+    if(earned&&persist)saveData();
 }
 
 function renderTrophies() {
-    let vol = data.logs.reduce((sum, log) => sum + (log.entries||[]).reduce((s, e) => s + ((Number(e.weight)||0) * (Number(e.reps)||0)), 0), 0);
+    renderXP();
+    let vol = data.logs.reduce((sum, log) => sum + (log.entries||[]).reduce((s, e) => s + entryVolume(e), 0), 0);
     let stats = { workouts:data.logs.length,streak:streak(),sets:data.logs.reduce((a,l)=>a+(l.sets||0),0),volume:vol,minutes:Math.round(data.logs.reduce((a,l)=>a+(Number(l.minutes)||0),0)),records:countRecords(),body:new Set(data.bodyData.map(item=>String(item.date||'').slice(0,10))).size };
     
     let html = "";
@@ -96,11 +99,19 @@ function renderTrophies() {
     document.getElementById("milestonesList").innerHTML = html||`<p class="journey-empty">${I18n.translate("Hier ist noch Platz für deinen nächsten kleinen Erfolg.")}</p>`;
     const achieved=MILESTONES.filter(m=>data.claimedMilestones.includes(m.id)).length;
     document.getElementById('milestoneCount').textContent=`${achieved} von ${MILESTONES.length} erreicht`;
-    
-    let histHtml = data.xpHistory.map(h => {
-        let d = new Date(h.date).toLocaleDateString(I18n.locale(), {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
-        return `<div class="record"><div><b>${escapeHtml(I18n.translate(h.reason))}</b><small style="display:block; color:var(--muted)">${d}</small></div><span class="tag" style="color:var(--gold); font-weight:bold;">+${escapeHtml(h.amount)}</span></div>`;
-    }).join("");
-    if(!histHtml) histHtml = `<div class='sub'>${I18n.translate('Noch keine XP gesammelt.')}</div>`;
-    document.getElementById("xpHistoryList").innerHTML = histHtml;
+}
+
+// XP earned outside a suspended workout must survive both undo and discard.
+function preserveOtherXP(delta){
+  if(!(delta>0)||!data.activeWorkout)return;
+  const recent=[];
+  for(const entry of data.xpHistory){
+    recent.push(entry);delta-=entry.amount;if(delta<=0)break;
+  }
+  for(const snapshot of [data.activeWorkout.xpBaseline,data.activeWorkout.undo?.xpState]){
+    if(!snapshot)continue;
+    snapshot.xp+=recent.reduce((n,e)=>n+e.amount,0);
+    snapshot.level=Math.floor(Math.sqrt(snapshot.xp/100))+1;
+    snapshot.xpHistory=[...recent,...snapshot.xpHistory].slice(0,100);
+  }
 }

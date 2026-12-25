@@ -1,5 +1,5 @@
 const weightSteps = [4, 7, 9, 11, 13, 16, 18, 20, 22, 25];
-let defaultSettings = {pause:90, customPauses:"30, 60, 90, 120", warmup:"nein", warmupType:"Rudern", keepAwake:true, vibration:true, vibrationPattern:"strong", pauseSound:false, vibrationFallbackSound:true, visualPauseAlert:true, shortcutMin:"d", shortcutMax:"f", progressionWeightStep:1, progressionRepStep:1, progressionSecondsStep:5, strengthIntensity:"moderate", calorieProfile:{weight:70,height:175,age:30,sex:"neutral"}, unit:"kg", weeklyGoal:3, language:localStorage.getItem('forgeLanguage') || (navigator.language?.toLowerCase().startsWith('el')?'el':navigator.language?.toLowerCase().startsWith('en')?'en':'de')};
+let defaultSettings = {pause:90, exercisePause:120, warmup:"nein", warmupType:"Rudern", keepAwake:true, vibration:true, vibrationPattern:"strong", pauseSound:false, vibrationFallbackSound:true, visualPauseAlert:true, shortcutMin:"d", shortcutMax:"f", progressionWeightStep:1, progressionRepStep:1, progressionSecondsStep:5, strengthIntensity:"moderate", calorieProfile:{weight:70,height:175,age:30,sex:"neutral"}, unit:"kg", weeklyGoal:3, language:(()=>{try{return localStorage.getItem('forgeLanguage');}catch{return null;}})() || (navigator.language?.toLowerCase().startsWith('el')?'el':navigator.language?.toLowerCase().startsWith('en')?'en':'de')};
 // Read account/guest data through the common validator after all scripts load.
 let data = null;
 
@@ -13,7 +13,7 @@ const emptyWeek = () => [
     {id:"so",name:"Sonntag",color:"green",focus:"Regeneration",warm:0,ex:[]}
 ];
 
-if(!data) { 
+{
     data = { 
         allPlans: [{ id: "p_default", name: "Mein erster Plan", days: emptyWeek(), archived: false }],
         activePlanId: "p_default",
@@ -24,17 +24,6 @@ if(!data) {
     }; 
     // Add default exercises for first view
     data.allPlans[0].days[0].ex = [["Bankdrücken", 3, "8-12", 20], ["Liegestütze", 3, "Max", 0]];
-} else { 
-    const existingProfile=data.settings?.calorieProfile;
-    data.settings = {...defaultSettings, ...data.settings, calorieProfile:{...defaultSettings.calorieProfile,...data.settings?.calorieProfile}};
-    if(!data.xp) { data.xp=0; data.level=1; data.xpHistory=[]; }
-    if(!data.claimedMilestones) data.claimedMilestones=[];
-    if(!data.bodyData) data.bodyData=[];
-    if(!data.activeWorkout) data.activeWorkout=null;
-    if(!Array.isArray(data.activityTemplates)) data.activityTemplates=[];
-    // Migration for bodyData if it was old format
-    data.bodyData = data.bodyData.map(d => typeof d.metric === 'undefined' ? {date: d.date, metric: 'weight', value: d.weight || d.value} : d);
-    if(!existingProfile){const latestWeight=[...data.bodyData].reverse().find(d=>d.metric==='weight');if(latestWeight)data.settings.calorieProfile.weight=Number(latestWeight.value)||70;}
 }
 
 let state={day:null,exercise:0,set:0,setsDone:0,started:0,paused:false,timer:90,timerMax:90,timerEndsAt:0,interval:null,finishing:false,exerciseTimer:0,exerciseTimerMax:0,exerciseTimerEndsAt:0,exerciseTimerInterval:null,exerciseTimerPaused:true,workoutXp:0,xpBaseline:null};

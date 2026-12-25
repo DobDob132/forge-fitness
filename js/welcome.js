@@ -1,18 +1,18 @@
 // Presentation only: derive this local calendar week from saved workouts.
-function homeWeekActivity(logs,reference=new Date()){
+function homeWeekActivity(logs,reference=new Date(),cutoff=Infinity){
   const monday=new Date(reference);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()||7)+1);
   const days=Array.from({length:7},(_,index)=>{const date=new Date(monday);date.setDate(monday.getDate()+index);return {date,minutes:0,sessions:0};});
   const byDate=new Map(days.map(day=>[day.date.toDateString(),day]));
   for(const log of logs){
     const date=new Date(log.date);if(!Number.isFinite(date.getTime()))continue;
-    const day=byDate.get(date.toDateString());if(!day)continue;
+    const day=byDate.get(date.toDateString());if(!day||date>cutoff)continue;
     const minutes=Number(log.minutes);day.minutes+=Number.isFinite(minutes)&&minutes>0?minutes:0;day.sessions++;
   }
   return days;
 }
-function renderHomeActivity(){
+function renderHomeActivity(days=homeWeekActivity(data.logs)){
   const root=document.getElementById('homeActivityChart');if(!root)return;
-  const days=homeWeekActivity(data.logs),total=days.reduce((sum,day)=>sum+day.minutes,0),sessions=days.reduce((sum,day)=>sum+day.sessions,0);
+  const total=days.reduce((sum,day)=>sum+day.minutes,0),sessions=days.reduce((sum,day)=>sum+day.sessions,0);
   document.getElementById('homeActivityTotal').textContent=Math.round(total).toLocaleString(I18n.locale())+' '+I18n.translate('Minuten');
   document.getElementById('homeActivityCaption').textContent=I18n.translate(sessions?'Deine Trainingsminuten in dieser Woche.':'Deine erste gespeicherte Einheit erscheint hier.');
   const make=(tag,attrs={})=>{const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));return node;};
@@ -33,23 +33,11 @@ function renderHomeActivity(){
   });
   root.replaceChildren(svg);
 }
-function renderHomeWelcome(now=new Date()){
-  const hour=now.getHours();
-  const greeting=hour<11?'Guten Morgen.':'Schön, dass du da bist.';
-  const setText=(id,text)=>{const element=document.getElementById(id);if(element)element.textContent=I18n.translate(text);};
-  setText('homeGreeting',greeting);
-  const rest=today(now).ex.length===0;
-  setText('homeHeroMessage',rest?'Zeit für dich. Auch ein ruhiger Tag darf Teil deines Plans sein.':'Bewegung, die dir guttut. Für mehr Kraft, Energie und Wohlbefinden in deinem Alltag.');
-  const art=document.getElementById('homeHeroArt');
-  if(art){
-    art.alt=I18n.translate('Entspannt nach dem Training im warmen Abendlicht');
-  }
-  const goal=Math.max(1,Number(data.settings.weeklyGoal)||3),done=weeklyWorkoutCount();
-  setText('homeGoalCaption',done>=goal?'Dein Wochenziel ist geschafft. Schön, dass du dir Zeit genommen hast.':'Jede Einheit zählt. Auch in deinem Tempo.');
-  renderHomeActivity();
+function renderHomeWelcome(now=new Date(),calendar=homeWeekActivity(data.logs,now)){
+  renderHomeActivity(calendar);
   const pips=document.getElementById('weekPips');
   if(!pips)return;
-  const calendar=homeWeekActivity(data.logs,now),current=todayIndex(now);
+  const current=todayIndex(now);
   const days=getActiveDays();
   pips.replaceChildren();
   for(let index=0;index<7;index++){

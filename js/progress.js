@@ -1,62 +1,20 @@
 let openedHistoryRecord=null;
-function open1RM() {
-    document.getElementById("rm_weight").value = "";
-    document.getElementById("rm_reps").value = "";
-    document.getElementById("rmWeightLabel").textContent = `Gewicht (${weightUnit()})`;
-    document.getElementById("rm_result").textContent = `0 ${weightUnit()}`;
-    document.getElementById("rm_percentages").innerHTML = "";
-    document.getElementById("onermModal").style.display = "flex";
-}
-
-function calc1RM() {
-    let w = fromDisplayWeight(parseFloat(document.getElementById("rm_weight").value));
-    let r = parseInt(document.getElementById("rm_reps").value);
-    if(w > 0 && r > 0) {
-        let onerm = r === 1 ? w : w * (1 + r / 30);
-        document.getElementById("rm_result").textContent = formatWeight(Math.round(onerm*10)/10);
-        let percs = [90, 80, 70];
-        document.getElementById("rm_percentages").innerHTML = percs.map(p => `<div class="stat"><b>${toDisplayWeight(onerm*(p/100))}</b><span>${p}% · ${weightUnit()}</span></div>`).join("");
-    } else {
-        document.getElementById("rm_result").textContent = `0 ${weightUnit()}`;
-        document.getElementById("rm_percentages").innerHTML = "";
-    }
-}
-
 function streak(){
-    if(!data.logs.length) return 0;
-    
-    let logDates = [...new Set(data.logs.map(l=>new Date(l.date).toLocaleDateString('en-CA')))].sort();
-    let activePlan = getActiveDays();
-    let isRestDay = (dateObj) => {
-        let dayIdx = dateObj.getDay() === 0 ? 6 : dateObj.getDay() - 1;
-        return activePlan[dayIdx].ex.length === 0;
-    };
-    
-    let s = 0;
-    let d = new Date();
-    d.setHours(0,0,0,0);
-    
-    let ptrDate = new Date(d);
-    let todayStr = ptrDate.toLocaleDateString('en-CA');
-    
-    if(!logDates.includes(todayStr) && !isRestDay(ptrDate)) {
-        ptrDate.setDate(ptrDate.getDate() - 1); 
-    }
-    
-    while(true) {
-        let dateStr = ptrDate.toLocaleDateString('en-CA');
-        
-        if(logDates.includes(dateStr)) {
-            s++;
-        } else {
-            if(!isRestDay(ptrDate)) {
-                break;
-            }
-        }
-        ptrDate.setDate(ptrDate.getDate() - 1);
-        if (ptrDate < new Date(logDates[0])) break;
-    }
-    return s;
+  const dates=new Set(data.logs.filter(l=>Date.parse(l.date)<=Date.now()).map(l=>localDateKey(l.date)));
+  if(!dates.size)return 0;
+  const plan=getActiveDays(),d=new Date();d.setHours(12,0,0,0);
+  const rest=()=>!plan[(d.getDay()+6)%7].ex.length;
+  if(!dates.has(localDateKey(d))&&!rest())d.setDate(d.getDate()-1);
+  // Stop as soon as the oldest saved day is consumed, including in an empty plan.
+  const oldest=[...dates].sort()[0];
+  let total=0;
+  if(plan.every(day=>!day.ex.length))return dates.size;
+  while(localDateKey(d)>=oldest){
+    if(dates.has(localDateKey(d)))total++;
+    else if(!rest())break;
+    d.setDate(d.getDate()-1);
+  }
+  return total;
 }
 
 function estimated1RM(weight,reps){
@@ -94,20 +52,22 @@ function renderPersonalRecords(){
 
 function renderSummaryChart() {
     let ctx = document.getElementById("workoutSummaryChart");
+    if(typeof Chart==='undefined'){toast('Diagramm derzeit nicht verfügbar. Die Einheit ist gespeichert.');return;}
     if(summaryChartInstance) summaryChartInstance.destroy();
     
-    let currentLog = data.logs[data.logs.length - 1];
+    let currentLog = typeof completedWorkoutLog==='undefined'?data.logs.at(-1):completedWorkoutLog;
     if(!currentLog || !currentLog.entries) return;
     
     let volumePerEx = Object.create(null);
     currentLog.entries.forEach(e => {
-        if(e.weight && !isNaN(e.reps)) {
-            volumePerEx[e.name] = (volumePerEx[e.name] || 0) + (e.weight * Number(e.reps));
-        } else {
-            volumePerEx[e.name] = (volumePerEx[e.name] || 0) + 1; // Bodyweight/Cardio count as 1 to show up
+        if(entryVolume(e)>0) {
+            volumePerEx[e.name] = (volumePerEx[e.name] || 0) + entryVolume(e);
         }
     });
 
+    if(ctx.classList?.toggle)ctx.classList.toggle('hidden',!Object.keys(volumePerEx).length);
+    if(!Object.keys(volumePerEx).length)return;
+    ctx.setAttribute?.('aria-label','Trainingsvolumen pro Übung. '+Object.entries(volumePerEx).map(([name,value])=>name+' '+formatWeight(value)).join(', '));
     summaryChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
@@ -132,25 +92,25 @@ function renderSummaryChart() {
 }
 
 function renderProgress(){
-  renderPersonalRecords();
-  globalThis.ForgeExperience?.renderProgressOverview();
-  let exMap = new Set();
-  const weightOption=document.querySelector('#chartBodySelect option[value="weight"]');
-  if(weightOption)weightOption.textContent=`Gewicht (${weightUnit()})`;
-  data.logs.flatMap(l=>l.entries||[]).forEach(e=>{if(Number(e.weight)>0)exMap.add(e.name)});
-  let sel = document.getElementById("chartExSelect");
-  const previousExercise=sel.value;
-  sel.innerHTML = '<option value="">Wähle Übung...</option>' + Array.from(exMap).sort().map(e=>`<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
-  
-  if(Array.from(exMap).length > 0) {
-      sel.value = exMap.has(previousExercise)?previousExercise:Array.from(exMap).sort()[0];
+  const mode=globalThis.ForgeExperience?.progressMode;
+  if(!mode||mode==='activity'){
+    globalThis.ForgeExperience?.renderProgressOverview();
+    renderHistory();
   }
-  updateExerciseChart();
-  updateChartPickerLabel('exercise');
-  updateBodyChart();
-  updateChartPickerLabel('body');
-
-  renderHistory();
+  if(!mode||mode==='exercises'){
+    renderPersonalRecords();
+    const names=new Set();
+    for(const log of data.logs)for(const e of log.entries||[])if(Number(e.weight)>0)names.add(e.name);
+    const sorted=Array.from(names).sort(),sel=document.getElementById('chartExSelect'),previous=sel.value;
+    sel.innerHTML='<option value="">Wähle Übung...</option>'+sorted.map(name=>'<option value="'+escapeHtml(name)+'">'+escapeHtml(name)+'</option>').join('');
+    sel.value=names.has(previous)?previous:sorted[0]||'';
+    updateExerciseChart();updateChartPickerLabel('exercise');
+  }
+  if(!mode||mode==='measurements'){
+    const option=document.querySelector('#chartBodySelect option[value="weight"]');
+    if(option)option.textContent='Gewicht ('+weightUnit()+')';
+    updateBodyChart();updateChartPickerLabel('body');
+  }
 }
 
 function chartPickerElements(kind){
@@ -187,10 +147,13 @@ function renderHistory(){
   const now=new Date(),last7Start=new Date(now);last7Start.setHours(0,0,0,0);last7Start.setDate(last7Start.getDate()-6);
   const logs=data.logs.map((log,index)=>({log,index,key:localDateKey(log.date)})).filter(item=>day?item.key===day:month?item.key.startsWith(month):historyPreset==='last7'?new Date(item.log.date)>=last7Start&&new Date(item.log.date)<=now:true).sort((a,b)=>new Date(b.log.date)-new Date(a.log.date));
   updateHistoryFilterUI();
+  const total=document.getElementById('historyTotal');
+  if(total)total.textContent=logs.length+' '+I18n.translate(logs.length===1?'Training':'Trainings');
+  const opened=new Set(Array.from(document.querySelectorAll?.('#historyList details[open]')||[],node=>node.dataset.month));
   if(!logs.length){document.getElementById('historyList').innerHTML="<div class='sub history-empty'>Keine Trainings für diesen Zeitraum gefunden.</div>";return;}
   const years=new Map();
   logs.forEach(item=>{const date=new Date(item.log.date),year=String(date.getFullYear()),monthKey=`${year}-${String(date.getMonth()+1).padStart(2,'0')}`;if(!years.has(year))years.set(year,new Map());const months=years.get(year);if(!months.has(monthKey))months.set(monthKey,{label:date.toLocaleDateString(I18n.locale(),{month:'long'}),items:[]});months.get(monthKey).items.push(item);});
-  document.getElementById('historyList').innerHTML=[...years].map(([year,months])=>`<section class="history-year"><h3>${year}</h3>${[...months].map(([,group])=>`<details class="history-month" open><summary><span>${escapeHtml(group.label)}</span><small>${group.items.length} ${group.items.length===1?'Training':'Trainings'}</small></summary><div>${group.items.map(item=>historyRecord(item.log,item.index)).join('')}</div></details>`).join('')}</section>`).join('');
+  document.getElementById('historyList').innerHTML=[...years].map(([year,months])=>`<section class="history-year"><h3>${year}</h3>${[...months].map(([key,group])=>`<details class="history-month" data-month="${key}" ${day||month||historyPreset==='last7'||opened.has(key)?'open':''}><summary><span>${escapeHtml(group.label)}</span><small>${group.items.length} ${group.items.length===1?'Training':'Trainings'}</small></summary><div>${group.items.map(item=>historyRecord(item.log,item.index)).join('')}</div></details>`).join('')}</section>`).join('');
 }
 function toggleHistoryFilter(force){const panel=document.getElementById('historyFilterPopover'),button=document.getElementById('historyFilterButton');const open=force===undefined?!panel.classList.contains('open'):force;panel.classList.toggle('open',open);button?.setAttribute('aria-expanded',String(open));}
 function currentLocalInputDate(){return localDateKey(new Date());}
@@ -243,7 +206,7 @@ function showHistoryDetail(idx){
   html += `</div>`;
   
   document.getElementById("histDetails").innerHTML = html;
-  document.getElementById("histActions").innerHTML = `<button class="btn secondary" style="border-color:#3a1b1c; color:#ff7272; width:100%;" onclick="deleteHistoryEntry()">🗑️ Dieses Training löschen</button>`;
+  document.getElementById("histActions").innerHTML = `<button class="btn" onclick="ForgeJournal.open(openedHistoryRecord)">Einheit bearbeiten</button><button class="btn secondary" style="border-color:#3a1b1c; color:#ff7272; width:100%;" onclick="deleteHistoryEntry()">🗑️ Dieses Training löschen</button>`;
   document.getElementById("historyModal").style.display="flex";
 }
 
@@ -273,12 +236,12 @@ function updateExerciseChart() {
     updateChartPickerLabel('exercise');
     
     let labels = [], volumes = [], maxWeights = [];
-    data.logs.forEach(log => {
+    [...data.logs].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).forEach(log => {
         let sets = (log.entries||[]).filter(e => e.name === name);
         if(sets.length > 0) {
             labels.push(new Date(log.date).toLocaleDateString("de-AT", {day:"2-digit", month:"2-digit"}));
             
-            let vol = sets.reduce((sum, e) => sum + ((e.weight||0) * (!isNaN(e.reps) ? Number(e.reps) : 0)), 0);
+            let vol = sets.reduce((sum, e) => sum + entryVolume(e), 0);
             volumes.push(toDisplayWeight(vol));
             
             let maxW = sets.reduce((max, e) => (e.weight||0) > max ? (e.weight||0) : max, 0);
@@ -286,9 +249,11 @@ function updateExerciseChart() {
         }
     });
     
+    if(typeof Chart==='undefined'){if(empty){empty.textContent='Diagramm konnte nicht geladen werden.';empty.classList.remove('hidden');}return;}
     if(exChartInstance) exChartInstance.destroy();
     let ctx = document.getElementById("exChart");
     
+    ctx.setAttribute?.('aria-label',name+' über '+labels.length+' Einheiten. Zuletzt am '+labels.at(-1)+' maximal '+maxWeights.at(-1)+' '+weightUnit()+', Volumen '+volumes.at(-1)+' '+weightUnit()+'.');
     exChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
@@ -304,8 +269,8 @@ function updateExerciseChart() {
                 {
                     label: `Volumen (${weightUnit()})`,
                     data: volumes,
-                    borderColor: '#58a6ff',
-                    backgroundColor: 'rgba(88, 166, 255, 0.1)',
+                    borderColor: '#bfa9ed',
+                    backgroundColor: 'rgba(191,169,237,0.09)',
                     fill: true,
                     yAxisID: 'y1'
                 }
@@ -314,11 +279,12 @@ function updateExerciseChart() {
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            elements:{line:{cubicInterpolationMode:'monotone',tension:.38,borderWidth:2.6,borderJoinStyle:'round'},point:{radius:2.6,hoverRadius:5,hitRadius:12}},
             interaction: { mode: 'index', intersect: false },
             scales: {
-                x: { grid: { color: '#644759' }, ticks: { color: '#d0bfc9' } },
-                y: { type: 'linear', display: true, position: 'left', grid: { color: '#644759' }, ticks: { color: '#d0bfc9' } },
-                y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#d0bfc9' } }
+                x: { grid:{display:false},ticks:{color:'#cdc3ce',maxTicksLimit:5,maxRotation:0,autoSkip:true} },
+                y: { type:'linear',position:'left',grid:{color:'#49404d88'},ticks:{color:'#ffc1a8',maxTicksLimit:4} },
+                y1: { type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:'#c7afea',maxTicksLimit:4} }
             },
             plugins: {
                 legend: { labels: { color: '#f5f7fb' } }
@@ -375,7 +341,7 @@ async function saveBodyData() {
 function updateBodyChart() {
     let metric = document.getElementById("chartBodySelect").value;
     updateChartPickerLabel('body');
-    let filtered = data.bodyData.filter(d => d.metric === metric);
+    let filtered = data.bodyData.filter(d => d.metric === metric).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
     const empty=document.getElementById('bodyChartEmpty'),canvas=document.getElementById('bodyChart');
     empty?.classList.toggle('hidden',filtered.length>0);canvas?.classList.toggle('hidden',!filtered.length);
     if(!filtered.length){if(bodyChartInstance)bodyChartInstance.destroy();bodyChartInstance=null;return;}
@@ -383,9 +349,12 @@ function updateBodyChart() {
     let labels = filtered.map(d => new Date(d.date).toLocaleDateString("de-AT", {day:"2-digit", month:"2-digit"}));
     let values = filtered.map(d => metric==='weight'?toDisplayWeight(d.value):d.value);
     
+    if(typeof Chart==='undefined'){toast('Diagramm derzeit nicht verfügbar.');return;}
     if(bodyChartInstance) bodyChartInstance.destroy();
     let ctx = document.getElementById("bodyChart");
     
+    const selector=document.getElementById('chartBodySelect');
+    ctx.setAttribute?.('aria-label',selector.options[selector.selectedIndex].text+' über '+labels.length+' Messungen. Zuletzt am '+labels.at(-1)+' gemessen '+values.at(-1)+'.');
     bodyChartInstance = new Chart(ctx, {
         type: 'line',
         data: {

@@ -1,3 +1,11 @@
+# FORGE 2.0.0 · Release-Prüfung vom 25. Dezember 2026
+
+Die getestete lokale Oberfläche wurde mit dem Produktionsstand 1.16.0 zusammengeführt. Die bestehenden Konto-, Synchronisierungs- und Installationswege sowie die bisherigen Speicherschlüssel bleiben erhalten. Die Testdaten befinden sich ausschließlich im Testordner und werden nicht ausgeliefert.
+
+Die Datenbankstruktur und Berechtigungen bleiben unverändert. Neue Planfreigaben verwenden die öffentliche Projektion ohne persönliche Übungsnotizen. Eine Migration früher veröffentlichter Inhalte ist nicht Bestandteil dieses Releases. Die automatisierten Tests nutzen fiktive Kontositzungen; ein vollständiger Test mit einem echten Konto und einem physischen Smartphone steht aus. Die schematischen Bewegungsclips sind als Orientierung gedacht.
+
+## Bisherige Prüfungen
+
 # FORGE – Code- und Sicherheitsprüfung
 
 Stand: 25. November 2026, Version 1.13.0.

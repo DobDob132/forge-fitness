@@ -8,12 +8,14 @@ function normalizeForgePayload(value) {
   const date=v=>{if(typeof v!=='string'||!Number.isFinite(Date.parse(v)))invalid('Datum');return v;};
   if(!object(value))invalid('Sicherungsdatei');
   const p=JSON.parse(JSON.stringify(value));
+  if(Object.keys(p).some(key=>['__proto__','constructor','prototype'].includes(key)))invalid('Schlüssel');
   p.allPlans=list(p.allPlans,'Pläne',500).map(plan=>normalizePlanStructure(plan,{id:plan?.id,archived:plan?.archived===true}));
   if(!p.allPlans.length||new Set(p.allPlans.map(x=>x.id)).size!==p.allPlans.length)invalid('Plan-IDs');
   if(!p.allPlans.some(x=>x.id===p.activePlanId))p.activePlanId=p.allPlans[0].id;
   function entries(items=[]){return list(items,'Sätze').map(e=>{
     if(!object(e))invalid('Satz');text(e.name,'Übungsname',100);e.weight=num(e.weight??0,'Gewicht',0,10000);
     if(typeof e.reps==='number')e.reps=String(e.reps);text(e.reps,'Satzergebnis',500);
+    if(e.exerciseIndex!=null)e.exerciseIndex=num(e.exerciseIndex,'Übungsposition',0,99,true);
     if(e.calories!=null)e.calories=num(e.calories,'Kalorien');return e;
   });}
   p.logs=list(p.logs,'Trainings').map(l=>{
@@ -24,12 +26,15 @@ function normalizeForgePayload(value) {
     return l;
   });
   if(p.settings!=null&&!object(p.settings))invalid('Einstellungen');
+  const exercisePause=p.settings?.exercisePause;
   const existingProfile=p.settings?.calorieProfile;
   if(existingProfile!=null&&!object(existingProfile))invalid('Kalorienprofil');
   p.settings={...defaultSettings,...p.settings,calorieProfile:{...defaultSettings.calorieProfile,...existingProfile}};
   const s=p.settings;
   s.pause=num(s.pause,'Pause',1,3600,true);s.weeklyGoal=num(s.weeklyGoal,'Wochenziel',1,14,true);
-  s.customPauses=text(s.customPauses,'Pausenauswahl',500).split(',').map(x=>Number(x.trim())).filter(n=>Number.isInteger(n)&&n>0&&n<=3600).join(', ');
+  // Old plans added 30 seconds between exercises. Preserve that interval on import.
+  s.exercisePause=num(exercisePause??Math.min(3600,s.pause+30),'Übungspause',1,3600,true);
+  delete s.customPauses;
   text(s.warmupType,'Aufwärmart',500);
   for(const [key,min,max] of [['progressionWeightStep',.5,20],['progressionRepStep',1,10],['progressionSecondsStep',1,60]])s[key]=num(s[key],key,min,max);
   for(const [key,min,max] of [['weight',25,350],['height',120,230],['age',13,100]])s.calorieProfile[key]=num(s.calorieProfile[key],key,min,max);
@@ -63,7 +68,28 @@ function normalizeForgePayload(value) {
     w.workoutXp=num(w.workoutXp??0,'Trainings-XP');
     if(w.nextWeight!=null)w.nextWeight=num(w.nextWeight,'Gewicht',0,10000);
     for(const key of ['draftWeight','draftReps'])text(w[key]??'','Satzeingabe',500);
-    if(w.xpBaseline){if(!object(w.xpBaseline))invalid('XP-Sicherung');w.xpBaseline.xp=num(w.xpBaseline.xp,'XP-Sicherung');w.xpBaseline.level=num(w.xpBaseline.level,'Level',1,1e6,true);list(w.xpBaseline.xpHistory,'XP-Sicherung').forEach(h=>{if(!object(h))invalid('XP-Sicherung');date(h.date);text(h.reason,'XP-Grund');h.amount=num(h.amount,'XP-Betrag');});}
+    if(w.phase!=null&&!['warmup','rest','lifting'].includes(w.phase))invalid('Trainingsphase');
+    if(w.note!=null)text(w.note,'Notiz',500);
+    if(w.clock!=null){
+      const c=w.clock;if(!object(c)||typeof c.paused!=='boolean')invalid('Timer');
+      c.max=num(c.max,'Timer',1,86400,true);c.left=num(c.left,'Restzeit',0,c.max,true);
+      if(c.leftMs!=null)c.leftMs=num(c.leftMs,'Restzeit',Math.max(0,c.left*1000-999),c.left*1000,true);
+      c.end=num(c.end,'Timerende',0,1e15,true);
+    }
+    const u=w.undo;
+    if(u!=null){
+      if(!object(u)||!['completed','skipped'].includes(u.kind))invalid('Rückgängig');
+      u.exercise=num(u.exercise,'Übung',0,day.ex.length-1,true);
+      u.set=num(u.set,'Satz',0,day.ex[u.exercise][1]-1,true);
+      u.currentLength=num(u.currentLength,'Satzverlauf',0,p.current.length,true);
+      if(u.currentLength+(u.kind==='completed'?1:0)!==p.current.length)invalid('Rückgängig');
+      u.setsDone=num(u.setsDone,'Sätze',0,w.setsDone,true);
+      u.workoutXp=num(u.workoutXp??0,'XP');
+      if(u.nextWeight!=null)u.nextWeight=num(u.nextWeight,'Gewicht',0,10000);
+      for(const field of ['draftWeight','draftReps'])text(u[field]??'','Eingabe',500);
+      if(u.kind==='completed'&&!object(u.xpState))invalid('XP');
+    }
+    for(const backup of [w.xpBaseline,u?.xpState])if(backup){if(!object(backup))invalid('XP-Sicherung');backup.xp=num(backup.xp,'XP-Sicherung');backup.level=num(backup.level,'Level',1,1e6,true);list(backup.xpHistory,'XP-Sicherung').forEach(h=>{if(!object(h))invalid('XP-Sicherung');date(h.date);text(h.reason,'XP-Grund');h.amount=num(h.amount,'XP-Betrag');});}
   }
   return p;
 }

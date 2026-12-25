@@ -176,6 +176,7 @@ const ForgeCloud = (() => {
       }
       $('accountEmail').textContent=user?.email || '';
       $('accountSignedIn').classList.toggle('hidden',!ready);
+      if(ready&&!conflict&&epoch===generation)globalThis.ForgeTour?.firstVisit();
     })().finally(()=>{if(connecting===connection)connecting=null;});
     return connection.promise;
   }
@@ -187,6 +188,7 @@ const ForgeCloud = (() => {
     generation++;ForgeStore.select(null);ready=true;conflict=null;
     renderData(guestPayload());gate(false);status('Nur auf diesem Gerät');
     const warning=ForgeStore.warning();if(warning)toast(warning);
+    globalThis.ForgeTour?.firstVisit();
   }
   async function logout() {
     if(activeWorkout()){toast('Bitte beende oder speichere zuerst dein Training.');return;}
@@ -244,7 +246,7 @@ const ForgeCloud = (() => {
     if(activeWorkout()){toast('Bitte beende oder speichere zuerst dein Training.');return;}
     if(!user || !ready){gate(true);mode('login');return;}
     $('accountModal').style.display='flex';$('accountDetailsMessage').textContent='';
-    try{await profile();await friends();await ForgeSocial.refreshAccount();}catch(error){$('accountDetailsMessage').textContent=explain(error);}
+    try{await ForgeSocial.refreshAccount();}catch(error){$('accountDetailsMessage').textContent=explain(error);}
   }
   async function friends() {
     if(!user||!ready)return;
@@ -273,14 +275,14 @@ const ForgeCloud = (() => {
       const requestedCode=action==='request'?$('friendInput').value.trim():null;
       const r=await client.rpc('forge_friends',{p_action:action,p_id:id,p_code:requestedCode});
       if(epoch!==generation)return;
-      if(epoch!==generation)return;
       if(r.error)throw r.error;ForgeShare.completeInvite(requestedCode);$('friendInput').value='';await friends();await ForgeSocial.refreshFriendsPage();$('accountDetailsMessage').textContent=action==='request'?'Freundschaftsanfrage gesendet.':'Gespeichert.';toast(action==='request'?'Freundschaftsanfrage gesendet.':'Gespeichert.');
     }catch(error){$('accountDetailsMessage').textContent=explain(error);toast(explain(error));}
   }
   async function importPayload(payload) {
     if(user&&!ready)throw Error('Bitte warte, bis dein Konto geladen ist.');
+    if(activeWorkout())throw Error('Bitte das Training zuerst speichern.');
     const next=normalize(payload);ForgeStore.backup('vor-import',data);
-    renderData(next);await save(data);await flush();
+    await save(next);renderData(next);await flush();
   }
   async function importGuest() {
     if(!user)return;
@@ -288,8 +290,10 @@ const ForgeCloud = (() => {
     if(confirm('Die lokalen Gastdaten in dieses Konto übernehmen und dessen aktuellen Stand ersetzen? Eine lokale Sicherung wird angelegt.'))await importPayload(guestData);
   }
   async function reset() {
-    if(!confirm('ACHTUNG: ALLE Trainingsdaten dieses Kontos bzw. lokalen Gastprofils werden gelöscht! Sicher?'))return;
-    ForgeStore.backup('vor-reset',data);renderData(defaults());await save(data);await flush();
+    if(!confirm('Alle lokalen Trainingsdaten zurücksetzen? Der aktuelle Stand wird vorher gesichert.'))return;
+    if(activeWorkout())throw Error('Bitte das Training zuerst speichern.');
+    const next=defaults();
+    ForgeStore.backup('vor-reset',data);await save(next);renderData(next);await flush();
   }
   async function deleteAccount() {
     if(!user||!ready)return;
@@ -344,7 +348,7 @@ const ForgeCloud = (() => {
     $('copyFriendCode').onclick=async()=>{try{await navigator.clipboard.writeText($('friendCode').textContent);toast('Freundescode kopiert.');}catch{toast('Halte den Code gedrückt, um ihn zu kopieren.');}};
     ForgeSocial.init();
     client.auth.onAuthStateChange((event,session)=>{
-      if(event==='SIGNED_OUT'&&user){const epoch=++generation;clearTimeout(syncTimer);syncing=false;user=null;ready=false;conflict=null;ForgeStore.select(null);setTimeout(()=>{if(epoch!==generation)return;renderData(guestPayload());gate(true);mode('login');},0);}
+      if(event==='SIGNED_OUT'&&user){gate(true);const epoch=++generation;clearTimeout(syncTimer);syncing=false;user=null;ready=false;conflict=null;ForgeStore.select(null);setTimeout(()=>{if(epoch!==generation)return;renderData(guestPayload());gate(true);mode('login');message('Sitzung beendet. Melde dich erneut an.');},0);}
       if(event==='SIGNED_IN'&&session&&session.user.id!==user?.id){const epoch=generation;setTimeout(()=>{if(epoch===generation)connect(session);},0);}
     });
     try{

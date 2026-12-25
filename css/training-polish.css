@@ -45,7 +45,6 @@
   #workout .session-cue{font-size:.875rem;margin:5px 0 10px}
   #workout .session-main .progressbar{margin:10px 0 14px}
   #workout .session-main #workName{margin:5px 0 8px;font-size:clamp(24px,7vw,32px)}
-  #workout .session-main #workWeight{margin:8px 0}
   #workout .session-main .workout-hints{margin:6px 0 12px}
   #workout .session-main #setControls,#workout .session-tools{margin-top:14px}
   #workout .session-main .mobile-target-buttons button{min-height:48px}
@@ -54,11 +53,5 @@
   #home .hero-art,#home .home-grid>.card,#plan .week-day-content{animation:none!important}
   #home .home-goal .progressbar i{transition:none}
 }
-.last-set-context:not(.hidden){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;margin:12px 0;border:1px solid #aa81925f;border-radius:12px;background:#1f172344;text-align:left}
-.last-set-context div{display:grid;gap:3px;line-height:1.26}
-.last-set-context span{color:var(--training-muted);font-size:.75rem}
-.last-set-context strong{font-size:.95rem;font-weight:650;font-variant-numeric:tabular-nums}
-.last-set-context button{min-height:44px;min-width:94px;white-space:nowrap}
 @media(min-width:761px){
 }
-@media(max-width:360px){.last-set-context{padding:7px 8px;gap:7px}}

@@ -8,7 +8,7 @@ const root=path.join(__dirname,'..');
 
 test('pause screen has exactly one finish button',()=>{
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-  const pause=html.match(/<div id="pausePhase"[\s\S]*?<div class="row workout-exit"/);
+  const pause=html.match(/<div id="pausePhase"[\s\S]*?<\/section>/);
   assert.ok(pause);
   assert.equal((pause[0].match(/onclick="endPauseEarly\(\)"/g)||[]).length,1);
 });
@@ -26,7 +26,9 @@ test('history is grouped and supports day and month filters',()=>{
   assert.match(html,/id="historyDayFilter" type="date"/);
   assert.match(html,/id="historyMonthFilter" type="month"/);
   assert.match(progress,/class="history-year"/);
-  assert.match(progress,/class="history-month" open/);
+  assert.match(html,/<details id="historyPanel" class="card history-card"/);
+  assert.match(progress,/class="history-month" data-month=/);
+  assert.doesNotMatch(progress,/class="history-month" open/);
   assert.match(progress,/function filterHistoryByDay/);
   assert.match(progress,/function filterHistoryByMonth/);
   assert.match(html,/id="historyFilterButton"/);

@@ -4,10 +4,10 @@ App-Adresse: https://dobdob132.github.io/forge-fitness/
 
 Die bisherige Trainings-App wurde um Supabase-Konten, private Cloud-Speicherung, Freunde und Installation auf Android/iPhone ergänzt. Die ursprüngliche FORGE.html bleibt unverändert.
 
-## Bedienung im Afterglow-Design
+## Bedienung in FORGE 2.0
 
-- „Meine Woche“ zeigt aufklappbare Tage mit Übungen, persönlichen Notizen und einer Vorschau vor dem Trainingsstart.
-- Während einer Einheit stehen der aktuelle Satz und die Pause im Vordergrund. Weitere Werkzeuge sind unter „Training verwalten“ erreichbar. Beim Wechsel in einen anderen Bereich kann der Stand für später gespeichert werden.
+- „Woche“ zeigt aufklappbare Tage. Die Bearbeitung erfolgt zentral über den Editor, wo sich Übungen per Griff verschieben und Details aufklappen lassen.
+- Während einer Einheit stehen der aktuelle Satz und die Pause im Vordergrund. Übungsanleitung, Tipps und Notizen sind über das Info-Symbol erreichbar. Das Trainingsmenü enthält Vollbild, Pausieren und Beenden. Beim Wechsel in einen anderen Bereich kann der Stand für später gespeichert werden.
 - Neue Pläne beginnen als Entwurf. Erst „Plan speichern“ übernimmt ihn; beim Schließen warnt die App vor ungespeicherten Änderungen. Eine entfernte Übung lässt sich im Editor zurückholen.
 - Der Fortschritt trennt Aktivitäten, Übungsverlauf und freiwillige Messwerte. Die Wochenübersicht verwendet gespeicherte Einheiten; leere Diagramme erklären den nächsten Schritt.
 - Freunde, Einladungen und Erfolge besitzen eigene übersichtliche Ansichten. Tastaturnavigation, Dialogfokus und reduzierte Animationen werden unterstützt.
@@ -64,6 +64,14 @@ Sanfte Einblendungen, animierte Fortschrittsanzeigen und Rückmeldungen auf Scha
 - Das Wochenziel ist zwischen 1 und 14 Trainings einstellbar und wird auf der Startseite angezeigt.
 - Gewichte lassen sich in den Einstellungen zwischen kg und lb umschalten. Gespeichert wird intern weiterhin in kg, damit beim Wechsel keine Trainingsdaten verfälscht werden.
 - Auf Handys bleibt die Hauptnavigation erreichbar am unteren Bildschirmrand.
+
+## Version 2.0.0
+
+- Aufgeräumte Startseite, einheitliche Kalenderfelder, überarbeitete Symbole und dezente Animationen.
+- Automatische Satzeingabe aus dem letzten passenden Satz, Pfeiltasten zum Nachjustieren, flüssige Pausenbalken und getrennte Pausenzeiten.
+- Übungsanleitungen mit lokalen schematischen Bewegungsclips und Bildern, Einführung und animierter Trainingsabschluss.
+- Aufklappbare Trainingshistorie, runde Diagramme, Einheiten nachtragen und korrigieren, Level unter Erfolge.
+- Körperdaten aufklappbar, ohne 1RM-Rechner und sichtbares XP-Protokoll. Bestehende Konten und gespeicherte Pläne bleiben erhalten.
 
 ## Version 1.16.0
 

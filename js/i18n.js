@@ -6,13 +6,13 @@ const I18n = (() => {
     'Konto wird geladen …':'Loading account …','Home':'Home','Woche':'Week','Pläne':'Plans','Statistik':'Statistics','Trophäen':'Trophies','📅 Woche':'📅 Week','📚 Pläne':'📚 Plans','📈 Statistik':'📈 Statistics','🏆 Trophäen':'🏆 Trophies','Konto und Freunde':'Account and friends',
     'Gespeichertes Training':'Saved workout','Training fortsetzen':'Continue workout','FORTSETZEN':'CONTINUE','Verwerfen':'Discard','Wochenziel':'Weekly goal','Regenerationstag - Erhalte deinen Streak automatisch aufrecht!':'Recovery day – keep your streak automatically!','HEUTE':'TODAY','Level':'Level',
     'TRAINING STARTEN':'START WORKOUT','Dein Überblick':'Your overview','Trainings':'Workouts','Sätze':'Sets','Minuten':'Minutes','Rekorde':'Records','Nächstes':'Next','Diese Woche':'This week',
-    'Aktueller Plan':'Current plan','✏️ Bearbeiten':'✏️ Edit','Meine Pläne':'My plans','🌐 Entdecken':'🌐 Discover','👥 Freunde':'👥 Friends','➕ Neuer Plan':'➕ New plan','🤖 KI-Plan erstellen':'🤖 Create AI plan',
+    'Aktueller Plan':'Current plan','Bearbeiten':'Edit','Werkzeuge':'Tools','Demodaten':'Demo data','Meine Pläne':'My plans','🌐 Entdecken':'🌐 Discover','👥 Freunde':'👥 Friends','➕ Neuer Plan':'➕ New plan','🤖 KI-Plan erstellen':'🤖 Create AI plan',
     'Entdecke veröffentlichte Pläne. Du kannst sie ansehen oder als eigene Kopie auswählen und sofort damit trainieren.':'Discover published plans. Preview them or choose your own copy and start training immediately.',
     'Vorschau':'Preview','Auswählen':'Choose','Melde dich an, um geteilte Pläne zu sehen.':'Sign in to see shared plans.','📊 Übungs-Verlauf':'📊 Exercise history','Wähle Übung...':'Choose exercise...',
     'Verfolge dein Volumen & Maximalgewicht pro Übung.':'Track volume and maximum weight for each exercise.','⚖️ Körperdaten':'⚖️ Body data','Gewicht (kg)':'Weight (kg)','Körperfett (%)':'Body fat (%)','Brust (cm)':'Chest (cm)','Bauch (cm)':'Waist (cm)','Arme (cm)':'Arms (cm)','Beine (cm)':'Legs (cm)','+ Messung eintragen':'+ Add measurement',
     '📜 Trainings-Historie':'📜 Workout history','Klicke auf ein Training für Details.':'Tap a workout for details.','🔥 Meilensteine':'🔥 Milestones','Erreiche Ziele, um Bonus-XP zu sammeln!':'Reach goals to earn bonus XP!','⭐ XP Protokoll':'⭐ XP log','Deine zuletzt verdienten Erfahrungspunkte.':'Your latest experience points.',
     'Aufwärmen vor dem Training':'Warm-up before training','AUFWÄRMEN BEENDEN & WEITER':'FINISH WARM-UP & CONTINUE','SATZ ABSCHLIESSEN':'FINISH SET','ÜBERSPRINGEN':'SKIP','↩️ Zurück':'↩️ Undo','Pause':'Rest','PAUSE BEENDEN & WEITER':'END REST & CONTINUE','Beenden & speichern':'Stop & save','⛶ Vollbild':'⛶ Full screen','TRAINING COMPLETE':'WORKOUT COMPLETE','ZURÜCK ZU FORGE':'BACK TO FORGE',
-    '🏋️ 1RM Rechner':'🏋️ 1RM calculator','Berechne dein geschätztes One Rep Max.':'Calculate your estimated one rep max.','Wiederholungen':'Repetitions','Dein geschätztes 1 Rep Max:':'Your estimated 1 rep max:','✏️ Plan bearbeiten':'✏️ Edit plan','Plan Name':'Plan name','+ Übung / Cardio hinzufügen':'+ Add exercise / cardio','PLAN SPEICHERN':'SAVE PLAN','Abbrechen':'Cancel',
+    'Wiederholungen':'Repetitions','Plan bearbeiten':'Edit plan','Plan Name':'Plan name','+ Übung / Cardio hinzufügen':'+ Add exercise / cardio','PLAN SPEICHERN':'SAVE PLAN','Abbrechen':'Cancel',
     '🤖 KI Plan erstellen':'🤖 Create AI plan','PROMPT GENERIEREN':'GENERATE PROMPT','📋 Prompt kopieren':'📋 Copy prompt','PLAN ERSTELLEN':'CREATE PLAN','Plan Vorschau':'Plan preview','📲 FORGE installieren':'📲 Install FORGE','LINK KOPIEREN':'COPY LINK','FERTIG':'DONE',
     'Info':'Info','Verstanden':'Got it','Training':'Workout','⚙️ Einstellungen':'⚙️ Settings','App':'App','Sprache':'Language','Training':'Training','Gewichtseinheit':'Weight unit','Kilogramm (kg)':'Kilograms (kg)','Pfund (lb)':'Pounds (lb)','Trainingsziel pro Woche':'Weekly workout goal','Standard-Pause (Sekunden)':'Default rest (seconds)','Pausen Quick-Buttons (Kommagetrennt in Sek.)':'Quick rest buttons (seconds, comma-separated)','Vor dem Training aufwärmen?':'Warm up before training?','Nein':'No','Ja':'Yes','Welches Aufwärmen?':'Warm-up type','Dynamisches Dehnen':'Dynamic stretching','Seilspringen':'Jump rope',
     'Während des Trainings':'During workout','Display aktiv halten':'Keep screen on','Verhindert nach Möglichkeit, dass der Bildschirm ausgeht.':'Prevents the screen from turning off when supported.','Bei Pausenende vibrieren':'Vibrate when rest ends','Funktioniert auf unterstützten Smartphones.':'Works on supported phones.','Signalton bei Pausenende':'Sound when rest ends','Spielt einen kurzen, dezenten Ton ab.':'Plays a short, subtle sound.','SPEICHERN':'SAVE','💾 Export':'💾 Export','📥 Import':'📥 Import','Daten löschen':'Delete data',
@@ -35,10 +35,10 @@ const I18n = (() => {
     'Mit Konto werden deine Pläne, Trainings, Körperdaten und Einstellungen privat in Supabase (Frankfurt) gespeichert. Freunde sehen deinen Benutzernamen und den Fortschritt angenommener Challenges, aber keine Trainingsdetails oder Körperdaten. Eine E-Mail-Bestätigung ist derzeit nicht nötig. Auf diesem Gerät bleibt eine Offline-Kopie.':'Με λογαριασμό, τα πλάνα, οι προπονήσεις, τα στοιχεία σώματος και οι ρυθμίσεις αποθηκεύονται ιδιωτικά στο Supabase (Φρανκφούρτη). Οι φίλοι βλέπουν το όνομα χρήστη και την πρόοδο σε αποδεκτές προκλήσεις, αλλά όχι λεπτομέρειες προπόνησης ή στοιχεία σώματος. Δεν απαιτείται προς το παρόν επιβεβαίωση email. Ένα αντίγραφο παραμένει στη συσκευή.',
     'Konto wird geladen …':'Φόρτωση λογαριασμού …','Home':'Αρχική','Woche':'Εβδομάδα','Pläne':'Πλάνα','Statistik':'Στατιστικά','Trophäen':'Τρόπαια','🏠 Home':'🏠 Αρχική','📅 Woche':'📅 Εβδομάδα','📚 Pläne':'📚 Πλάνα','📈 Statistik':'📈 Στατιστικά','🏆 Trophäen':'🏆 Τρόπαια','Konto und Freunde':'Λογαριασμός και φίλοι',
     'Gespeichertes Training':'Αποθηκευμένη προπόνηση','Training fortsetzen':'Συνέχιση προπόνησης','FORTSETZEN':'ΣΥΝΕΧΕΙΑ','Verwerfen':'Απόρριψη','Wochenziel':'Εβδομαδιαίος στόχος','Regenerationstag - Erhalte deinen Streak automatisch aufrecht!':'Ημέρα αποκατάστασης – διατήρησε αυτόματα το σερί σου!','HEUTE':'ΣΗΜΕΡΑ','Level':'Επίπεδο','TRAINING STARTEN':'ΕΝΑΡΞΗ ΠΡΟΠΟΝΗΣΗΣ','Dein Überblick':'Η επισκόπησή σου','Trainings':'Προπονήσεις','Sätze':'Σετ','Minuten':'Λεπτά','Rekorde':'Ρεκόρ','Nächstes':'Επόμενο','Diese Woche':'Αυτή την εβδομάδα',
-    'Aktueller Plan':'Τρέχον πλάνο','✏️ Bearbeiten':'✏️ Επεξεργασία','Meine Pläne':'Τα πλάνα μου','🌐 Entdecken':'🌐 Ανακάλυψη','👥 Freunde':'👥 Φίλοι','➕ Neuer Plan':'➕ Νέο πλάνο','🤖 KI-Plan erstellen':'🤖 Δημιουργία πλάνου AI','Vorschau':'Προεπισκόπηση','Auswählen':'Επιλογή','Melde dich an, um geteilte Pläne zu sehen.':'Συνδέσου για να δεις κοινόχρηστα πλάνα.','📊 Übungs-Verlauf':'📊 Ιστορικό ασκήσεων','Wähle Übung...':'Επίλεξε άσκηση...','Verfolge dein Volumen & Maximalgewicht pro Übung.':'Παρακολούθησε τον όγκο και το μέγιστο βάρος κάθε άσκησης.',
+    'Aktueller Plan':'Τρέχον πλάνο','Bearbeiten':'Επεξεργασία','Werkzeuge':'Εργαλεία','Demodaten':'Δεδομένα επίδειξης','Meine Pläne':'Τα πλάνα μου','🌐 Entdecken':'🌐 Ανακάλυψη','👥 Freunde':'👥 Φίλοι','➕ Neuer Plan':'➕ Νέο πλάνο','🤖 KI-Plan erstellen':'🤖 Δημιουργία πλάνου AI','Vorschau':'Προεπισκόπηση','Auswählen':'Επιλογή','Melde dich an, um geteilte Pläne zu sehen.':'Συνδέσου για να δεις κοινόχρηστα πλάνα.','📊 Übungs-Verlauf':'📊 Ιστορικό ασκήσεων','Wähle Übung...':'Επίλεξε άσκηση...','Verfolge dein Volumen & Maximalgewicht pro Übung.':'Παρακολούθησε τον όγκο και το μέγιστο βάρος κάθε άσκησης.',
     '⚖️ Körperdaten':'⚖️ Στοιχεία σώματος','Gewicht (kg)':'Βάρος (kg)','Körperfett (%)':'Σωματικό λίπος (%)','Brust (cm)':'Στήθος (cm)','Bauch (cm)':'Μέση (cm)','Arme (cm)':'Χέρια (cm)','Beine (cm)':'Πόδια (cm)','+ Messung eintragen':'+ Προσθήκη μέτρησης','📜 Trainings-Historie':'📜 Ιστορικό προπονήσεων','Klicke auf ein Training für Details.':'Πάτησε σε μια προπόνηση για λεπτομέρειες.','🔥 Meilensteine':'🔥 Ορόσημα','Erreiche Ziele, um Bonus-XP zu sammeln!':'Πέτυχε στόχους για μπόνους XP!','⭐ XP Protokoll':'⭐ Αρχείο XP','Deine zuletzt verdienten Erfahrungspunkte.':'Οι τελευταίοι πόντοι εμπειρίας σου.',
     'Aufwärmen vor dem Training':'Προθέρμανση πριν την προπόνηση','AUFWÄRMEN BEENDEN & WEITER':'ΤΕΛΟΣ ΠΡΟΘΕΡΜΑΝΣΗΣ & ΣΥΝΕΧΕΙΑ','SATZ ABSCHLIESSEN':'ΟΛΟΚΛΗΡΩΣΗ ΣΕΤ','ÜBERSPRINGEN':'ΠΑΡΑΛΕΙΨΗ','↩️ Zurück':'↩️ Αναίρεση','Pause':'Διάλειμμα','PAUSE BEENDEN & WEITER':'ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ & ΣΥΝΕΧΕΙΑ','Beenden & speichern':'Τέλος & αποθήκευση','⛶ Vollbild':'⛶ Πλήρης οθόνη','TRAINING COMPLETE':'Η ΠΡΟΠΟΝΗΣΗ ΟΛΟΚΛΗΡΩΘΗΚΕ','ZURÜCK ZU FORGE':'ΠΙΣΩ ΣΤΟ FORGE',
-    '🏋️ 1RM Rechner':'🏋️ Υπολογιστής 1RM','Berechne dein geschätztes One Rep Max.':'Υπολόγισε το εκτιμώμενο μέγιστο μιας επανάληψης.','Wiederholungen':'Επαναλήψεις','Dein geschätztes 1 Rep Max:':'Εκτιμώμενο 1RM:','✏️ Plan bearbeiten':'✏️ Επεξεργασία πλάνου','Plan Name':'Όνομα πλάνου','+ Übung / Cardio hinzufügen':'+ Προσθήκη άσκησης / cardio','PLAN SPEICHERN':'ΑΠΟΘΗΚΕΥΣΗ ΠΛΑΝΟΥ','Abbrechen':'Ακύρωση','Plan Vorschau':'Προεπισκόπηση πλάνου','📲 FORGE installieren':'📲 Εγκατάσταση FORGE','LINK KOPIEREN':'ΑΝΤΙΓΡΑΦΗ ΣΥΝΔΕΣΜΟΥ','FERTIG':'ΤΕΛΟΣ',
+    'Wiederholungen':'Επαναλήψεις','Plan bearbeiten':'Επεξεργασία πλάνου','Plan Name':'Όνομα πλάνου','+ Übung / Cardio hinzufügen':'+ Προσθήκη άσκησης / cardio','PLAN SPEICHERN':'ΑΠΟΘΗΚΕΥΣΗ ΠΛΑΝΟΥ','Abbrechen':'Ακύρωση','Plan Vorschau':'Προεπισκόπηση πλάνου','📲 FORGE installieren':'📲 Εγκατάσταση FORGE','LINK KOPIEREN':'ΑΝΤΙΓΡΑΦΗ ΣΥΝΔΕΣΜΟΥ','FERTIG':'ΤΕΛΟΣ',
     'Info':'Πληροφορίες','Verstanden':'Κατάλαβα','Training':'Προπόνηση','⚙️ Einstellungen':'⚙️ Ρυθμίσεις','App':'Εφαρμογή','Sprache':'Γλώσσα','Gewichtseinheit':'Μονάδα βάρους','Kilogramm (kg)':'Κιλά (kg)','Pfund (lb)':'Λίβρες (lb)','Trainingsziel pro Woche':'Στόχος προπονήσεων ανά εβδομάδα','Standard-Pause (Sekunden)':'Τυπικό διάλειμμα (δευτερόλεπτα)','Pausen Quick-Buttons (Kommagetrennt in Sek.)':'Γρήγορα διαλείμματα (δευτ., με κόμμα)','Vor dem Training aufwärmen?':'Προθέρμανση πριν την προπόνηση;','Nein':'Όχι','Ja':'Ναι','Welches Aufwärmen?':'Τύπος προθέρμανσης','Dynamisches Dehnen':'Δυναμικές διατάσεις','Seilspringen':'Σχοινάκι',
     'Während des Trainings':'Κατά την προπόνηση','Display aktiv halten':'Διατήρηση οθόνης ενεργής','Verhindert nach Möglichkeit, dass der Bildschirm ausgeht.':'Αποτρέπει το σβήσιμο της οθόνης όπου υποστηρίζεται.','Bei Pausenende vibrieren':'Δόνηση στο τέλος διαλείμματος','Funktioniert auf unterstützten Smartphones.':'Λειτουργεί σε υποστηριζόμενα κινητά.','Signalton bei Pausenende':'Ήχος στο τέλος διαλείμματος','Spielt einen kurzen, dezenten Ton ab.':'Παίζει έναν σύντομο διακριτικό ήχο.','SPEICHERN':'ΑΠΟΘΗΚΕΥΣΗ','💾 Export':'💾 Εξαγωγή','📥 Import':'📥 Εισαγωγή','Daten löschen':'Διαγραφή δεδομένων',
     'Willkommen bei FORGE':'Καλώς ήρθες στο FORGE','Dein FORGE-Konto':'Ο λογαριασμός σου FORGE','Dein Training. Dein Fortschritt. Auf deinen Geräten.':'Η προπόνησή σου. Η πρόοδός σου. Σε όλες τις συσκευές σου.','Anmelden':'Σύνδεση','Registrieren':'Εγγραφή','Konto':'Λογαριασμός','Benutzername (für Freunde sichtbar)':'Όνομα χρήστη (ορατό στους φίλους)','Jeder Benutzername kann nur einmal verwendet werden.':'Κάθε όνομα χρήστη μπορεί να χρησιμοποιηθεί μόνο μία φορά.','E-Mail-Adresse':'Email','Passwort':'Κωδικός','ANMELDEN':'ΣΥΝΔΕΣΗ','KONTO ERSTELLEN':'ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ','OHNE KONTO LOKAL TRAINIEREN':'ΤΟΠΙΚΗ ΠΡΟΠΟΝΗΣΗ ΧΩΡΙΣ ΛΟΓΑΡΙΑΣΜΟ','📲 App installieren':'📲 Εγκατάσταση εφαρμογής','Mit Konto werden deine Pläne, Trainings, Körperdaten und Einstellungen privat in Supabase (Frankfurt) gespeichert. Freunde sehen nur deinen Anzeigenamen. Eine E-Mail-Bestätigung ist derzeit nicht nötig. Auf diesem Gerät bleibt eine Offline-Kopie.':'Με λογαριασμό, τα πλάνα, οι προπονήσεις, τα στοιχεία σώματος και οι ρυθμίσεις αποθηκεύονται ιδιωτικά στο Supabase (Φρανκφούρτη). Οι φίλοι βλέπουν μόνο το όνομα χρήστη. Δεν απαιτείται προς το παρόν επιβεβαίωση email. Ένα αντίγραφο παραμένει στη συσκευή.','Vorhandene Daten aus deiner bisherigen FORGE-Version kannst du nach dem Anmelden über Einstellungen → Import übernehmen.':'Μετά τη σύνδεση μπορείς να εισαγάγεις δεδομένα από την προηγούμενη έκδοση FORGE μέσω Ρυθμίσεις → Εισαγωγή.',
@@ -81,7 +81,7 @@ const I18n = (() => {
   Object.assign(el,{
     '⚙️ Einstellungen':'⚙️ Ρυθμίσεις','Nicht gespeichert':'Δεν αποθηκεύτηκε','🔎 Einstellungen durchsuchen':'🔎 Αναζήτηση ρυθμίσεων','Einstellungsbereiche':'Ενότητες ρυθμίσεων','Allgemein':'Γενικά','Progression':'Πρόοδος','Signale':'Ειδοποιήσεις','Daten & Info':'Δεδομένα & πληροφορίες','Tastenkürzel & Steigerung':'Συντομεύσεις & πρόοδος','Taste für Minimum':'Πλήκτρο ελάχιστου','Taste für Maximum':'Πλήκτρο μέγιστου','Vibrationsmuster':'Μοτίβο δόνησης','Kurz':'Σύντομο','Doppelt':'Διπλό','Kräftig':'Ισχυρό','Ton als Ersatz verwenden':'Ήχος ως εφεδρεία','Visueller Pausenhinweis':'Οπτική ειδοποίηση διαλείμματος','Geräte-Diagnose':'Διάγνωση συσκευής','Installierter App-Modus':'Εγκατεστημένη εφαρμογή','Verfügbar':'Διαθέσιμο','Nicht verfügbar':'Μη διαθέσιμο','Aktiv':'Ενεργό','Im Browser geöffnet':'Άνοιγμα στον browser','Sicherung & Daten':'Αντίγραφο & δεδομένα','Installierte Version':'Εγκατεστημένη έκδοση','Updateinfos ansehen':'Προβολή ενημέρωσης','Alle Änderungen gespeichert':'Όλες οι αλλαγές αποθηκεύτηκαν','Änderungen noch nicht gespeichert':'Οι αλλαγές δεν αποθηκεύτηκαν','Pause beendet':'Το διάλειμμα τελείωσε','Bereit für den nächsten Satz':'Έτοιμος για το επόμενο σετ','Vibrationssignal wurde an das Gerät gesendet.':'Το σήμα δόνησης στάλθηκε στη συσκευή.','Gewicht':'Βάρος','Wiederholungen pro Seite':'Επαναλήψεις ανά πλευρά','Zeit / Ergebnis':'Χρόνος / αποτέλεσμα','Wiederholungen / Info':'Επαναλήψεις / πληροφορίες'
   });
-  let language = languages.includes(data?.settings?.language) ? data.settings.language : (localStorage.getItem('forgeLanguage') || 'de');
+  let language = languages.includes(data?.settings?.language) ? data.settings.language : 'de';
   Object.assign(en,{
     'Schön, dass du da bist.':'Good to see you.','Guten Morgen.':'Good morning.','Zeit, durchzuatmen.':'Time to take a breath.',
     'Dein Training. In deinem Tempo.':'Your training. At your pace.','Ein Moment für dich':'A moment for yourself',
@@ -111,7 +111,7 @@ const I18n = (() => {
   Object.assign(en,{
     'Heute':'Today','Meine Woche':'My week','Fortschritt':'Progress','Erfolge':'Achievements',
     'FORGE Startseite':'FORGE home','Hauptnavigation':'Main navigation','Dein Training.':'Your training.','In deinem Tempo.':'At your pace.',
-    'Einstellungen':'Settings','1RM Rechner':'1RM calculator','Training starten':'Start workout','Freie Aktivität':'Free activity',
+    'Einstellungen':'Settings','Training starten':'Start workout','Freie Aktivität':'Free activity',
     'Bewegung, die dir guttut. Für mehr Kraft, Energie und Wohlbefinden in deinem Alltag.':'Movement that feels good. For more strength, energy and wellbeing in everyday life.',
     'Zeit für dich. Auch ein ruhiger Tag darf Teil deines Plans sein.':'Time for yourself. A quiet day can be part of your plan, too.',
     'Entspannt nach dem Training im warmen Abendlicht':'Relaxing after exercise in warm evening light',
@@ -123,7 +123,7 @@ const I18n = (() => {
   Object.assign(el,{
     'Heute':'Σήμερα','Meine Woche':'Η εβδομάδα μου','Fortschritt':'Πρόοδος','Erfolge':'Επιτεύγματα',
     'FORGE Startseite':'Αρχική σελίδα FORGE','Hauptnavigation':'Κύρια πλοήγηση','Dein Training.':'Η προπόνησή σου.','In deinem Tempo.':'Στον ρυθμό σου.',
-    'Einstellungen':'Ρυθμίσεις','1RM Rechner':'Υπολογιστής 1RM','Training starten':'Έναρξη προπόνησης','Freie Aktivität':'Ελεύθερη δραστηριότητα',
+    'Einstellungen':'Ρυθμίσεις','Training starten':'Έναρξη προπόνησης','Freie Aktivität':'Ελεύθερη δραστηριότητα',
     'Bewegung, die dir guttut. Für mehr Kraft, Energie und Wohlbefinden in deinem Alltag.':'Κίνηση που σου κάνει καλό. Για περισσότερη δύναμη, ενέργεια και ευεξία στην καθημερινότητά σου.',
     'Zeit für dich. Auch ein ruhiger Tag darf Teil deines Plans sein.':'Χρόνος για σένα. Και μια ήρεμη μέρα μπορεί να είναι μέρος του πλάνου σου.',
     'Entspannt nach dem Training im warmen Abendlicht':'Χαλάρωση μετά την άσκηση στο ζεστό απογευματινό φως',
@@ -190,7 +190,6 @@ const I18n = (() => {
   "Zeit zum Erholen": "Time to rest",
   "Ein freier Tag gehört zu deinem Plan. Du entscheidest, was dir guttut.": "A free day is part of your plan. Choose what feels right for you.",
   "Einheit ansehen": "Preview session",
-  "Letzter vergleichbarer Satz": "Last comparable set",
   "Übernehmen": "Use values",
   "Wdh.": "reps",
   "Satz abschließen": "Complete set",
@@ -290,7 +289,6 @@ const I18n = (() => {
   "Zeit zum Erholen": "Ώρα για ξεκούραση",
   "Ein freier Tag gehört zu deinem Plan. Du entscheidest, was dir guttut.": "Μια ελεύθερη μέρα είναι μέρος του πλάνου σου. Διάλεξε αυτό που σου κάνει καλό.",
   "Einheit ansehen": "Προεπισκόπηση προπόνησης",
-  "Letzter vergleichbarer Satz": "Τελευταίο συγκρίσιμο σετ",
   "Übernehmen": "Χρήση τιμών",
   "Wdh.": "επαν.",
   "Satz abschließen": "Ολοκλήρωση σετ",
@@ -338,6 +336,49 @@ const I18n = (() => {
   const attributeOriginals = new WeakMap();
   let observer;
 
+  for(const [de,english,greek] of [
+    ['Communitypläne','Community plans','Πλάνα κοινότητας'],
+    ['Communitypläne durchsuchen und als eigenen Plan übernehmen.','Browse community plans and save your own copy.','Περιηγήσου στα πλάνα της κοινότητας και αποθήκευσε το δικό σου αντίγραφο.'],
+    ['Körperdaten','Body measurements','Στοιχεία σώματος'],
+    ['Pausen','Rest periods','Διαλείμματα'],
+    ['Zwischen Sätzen (Sekunden)','Between sets (seconds)','Μεταξύ σετ (δευτερόλεπτα)'],
+    ['Zwischen Übungen (Sekunden)','Between exercises (seconds)','Μεταξύ ασκήσεων (δευτερόλεπτα)'],
+    ['Trainingshistorie','Workout history','Ιστορικό προπονήσεων'],
+    ['Trainingsmenü','Workout menu','Μενού προπόνησης'],
+    ['Letzten Satz rückgängig machen','Undo last set','Αναίρεση τελευταίου σετ'],
+    ['Übungsinfo','Exercise guide','Οδηγίες άσκησης'],
+    ['Private Trainingsnotiz','Private workout note','Προσωπική σημείωση προπόνησης'],
+    ['Vollbildmodus','Full screen','Πλήρης οθόνη'],['Vollbild beenden','Exit full screen','Έξοδος από πλήρη οθόνη'],
+    ['Später auf der Startseite fortsetzen','Resume later from Home','Συνέχισε αργότερα από την αρχική σελίδα'],
+    ['Pausieren','Pause','Παύση'],['Beenden','End workout','Τερματισμός'],
+    ['Training beenden?','End workout?','Τέλος προπόνησης;'],
+    ['Verwerfen','Discard','Απόρριψη'],['Menü schließen','Close menu','Κλείσιμο μενού'],
+    ['Timer starten','Start timer','Έναρξη χρονόμετρου'],['Timer pausieren','Pause timer','Παύση χρονόμετρου'],
+    ['erhöhen','increase','αύξηση'],['verringern','decrease','μείωση'],
+    ['Ausführungsvideo abspielen','Play demonstration','Αναπαραγωγή επίδειξης'],
+    ['Ausführungsvideo pausieren','Pause demonstration','Παύση επίδειξης'],
+    ['Videoposition','Video position','Θέση βίντεο'],
+    ['Zum Sortieren den Griff halten und ziehen oder mit den Pfeiltasten verschieben.','Drag the handle or use the arrow keys to reorder.','Σύρε τη λαβή ή χρησιμοποίησε τα βέλη για αλλαγή σειράς.'],
+    ['Einführung erneut ansehen','Replay introduction','Προβολή εισαγωγής ξανά'],
+    ['Überspringen','Skip','Παράλειψη'],['Weiter','Next','Επόμενο'],['Zurück','Back','Πίσω'],
+    ['Los geht’s','Get started','Ξεκινάμε'],['Übernehmen','Apply','Εφαρμογή'],
+    ['Unter „Heute“ siehst du dein nächstes Training. Tippe auf eine Übung, um die Bewegung Schritt für Schritt anzusehen.','Find your next workout under Today. Tap an exercise to see each step.','Στο «Σήμερα» θα βρεις την επόμενη προπόνηση. Πάτησε μια άσκηση για να δεις τα βήματά της.'],
+    ['Ein Satz nach dem anderen','One set at a time','Ένα σετ τη φορά'],
+    ['Öffne die Vorschau und starte dein Training. Trage Gewicht und Wiederholungen ein. Nach jedem Satz startet die Pause.','Preview your session and start training. Log the weight and reps. A rest timer starts between sets.','Άνοιξε την προεπισκόπηση και ξεκίνα την προπόνηση. Καταχώρισε βάρος και επαναλήψεις. Το χρονόμετρο ξεκούρασης ξεκινά ανάμεσα στα σετ.'],
+    ['Dein Wochenziel','Your weekly goal','Ο εβδομαδιαίος στόχος σου'],
+    ['Wie viele Einheiten möchtest du pro Woche einplanen? Dein Verlauf zeigt die Gesamtbilanz. Dein Level findest du unter „Erfolge“.','How many sessions would you like to plan each week? Find your totals in History and your level in Achievements.','Πόσες προπονήσεις θέλεις κάθε εβδομάδα; Δες τα σύνολα στο ιστορικό και το επίπεδό σου στα επιτεύγματα.'],
+    ['Eine Einheit weniger','One fewer session','Μία προπόνηση λιγότερη'],['Eine Einheit mehr','One more session','Μία προπόνηση επιπλέον'],
+    ['Einheit','session','προπόνηση'],['Einheiten','sessions','προπονήσεις'],['Gesamtbilanz','All-time totals','Σύνολα'],
+    ['Neues Level','New level','Νέο επίπεδο'],['XP bis Level','XP to level','XP μέχρι το επίπεδο'],
+    ['Bonus-XP für Meilensteine','bonus XP for milestones','επιπλέον XP για ορόσημα'],
+    ['Training geschafft!','Workout complete!','Η προπόνηση ολοκληρώθηκε!'],
+    ['Deine Einheit ist gespeichert. Jetzt ist Zeit zum Durchatmen.','Workout saved. Take a moment to catch your breath.','Η προπόνηση αποθηκεύτηκε. Πάρε μια ανάσα.'],
+    ['Ausführung','Technique','Εκτέλεση'],['Ausgangsposition','Starting position','Αρχική θέση'],
+    ['Bewegung','Movement','Κίνηση'],['Halten','Hold','Κράτημα'],['Aufrichten','Stand up','Επιστροφή σε όρθια θέση'],
+    ['Bildgröße ändern','Resize image','Αλλαγή μεγέθους εικόνας'],['Hinweis aus dem Plan','Plan tip','Συμβουλή πλάνου'],
+    ['Ausrüstung','Equipment','Εξοπλισμός'],['Deine Notiz','Your note','Η σημείωσή σου']
+  ]){en[de]=english;el[de]=greek;}
+
   function dictionary(){return language==='en'?en:language==='el'?el:null;}
   function translate(raw){
     if(language==='de' || typeof raw!=='string')return raw;
@@ -378,7 +419,7 @@ const I18n = (() => {
     observer?.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
   }
   function setLanguage(next){
-    language=languages.includes(next)?next:'de';localStorage.setItem('forgeLanguage',language);
+    language=languages.includes(next)?next:'de';try{localStorage.setItem('forgeLanguage',language);}catch{/* The validated settings remain the source of truth. */}
     if(data?.settings)data.settings.language=language;apply();window.dispatchEvent(new CustomEvent('forge-language-change',{detail:{language}}));
   }
   function deleteWord(){return language==='en'?'DELETE':language==='el'?'ΔΙΑΓΡΑΦΗ':'LÖSCHEN';}

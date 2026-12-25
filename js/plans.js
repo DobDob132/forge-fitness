@@ -27,12 +27,40 @@ function normalizePlanStructure(plan,{id=plan?.id,archived=plan?.archived===true
     return {id:safeId,name,days,archived};
 }
 
+function weekDateTile(date){
+  const month=date.toLocaleDateString(I18n.locale(),{month:'short'}).replace(/\.$/,'');
+  const label=date.toLocaleDateString(I18n.locale(),{day:'numeric',month:'long'});
+  return `<time class="week-date" datetime="${localDateKey(date)}" aria-label="${escapeHtml(label)}"><span>${escapeHtml(month)}</span><b>${date.getDate()}</b></time>`;
+}
+
 function renderPlan(){
- const active=getActivePlan();document.getElementById('activePlanNameTag').textContent=active.name;
- document.getElementById('fullPlan').innerHTML=active.days.map((day,index)=>{
-  const isToday=index===todayIndex(),sets=day.ex.reduce((sum,exercise)=>sum+Number(exercise[1]),0);
-  return `<details class="week-day-card ${isToday?'is-today':''}" ${isToday?'open':''}><summary><span class="badge ${escapeHtml(day.color)}">${escapeHtml(I18n.translate(day.name).slice(0,2))}</span><span class="week-day-copy"><b>${escapeHtml(I18n.translate(day.name))}</b><small>${escapeHtml(day.focus)}</small></span><span class="week-day-meta">${isToday?'<em>'+I18n.translate('Heute')+'</em>':''}${day.ex.length?day.ex.length+' '+I18n.translate('Übungen'):I18n.translate('Zeit zum Erholen')}</span></summary><div class="week-day-content">${day.ex.length?'<p class="sub">'+sets+' '+I18n.translate('Sätze')+'</p>': '<p class="sub">'+I18n.translate('Ein freier Tag gehört zu deinem Plan. Du entscheidest, was dir guttut.')+'</p>'}${day.ex.map((exercise,i)=>`<div class="week-exercise"><span>${i+1}</span><div><b>${escapeHtml(exercise[0])}</b><small>${exercise[1]} ${I18n.translate('Sätze')} · ${escapeHtml(exercise[2])}${exercise[3]>0?' · '+escapeHtml(formatWeight(exercise[3])):''}</small>${exercise[6]?'<p>'+escapeHtml(exercise[6])+'</p>':''}</div></div>`).join('')}${day.ex.length?'<button class="btn" onclick="ForgeExperience.openWorkoutPreview(getActiveDays()['+index+'])">'+I18n.translate('Einheit ansehen')+'</button>':''} <button type="button" class="text-action" onclick="openPlanEditor(getActivePlan().id,${index})">${I18n.translate('Bearbeiten')}</button></div></details>`;
- }).join('');
+  const active=getActivePlan(),week=emptyWeek(),now=new Date(),start=weekStart(now),current=todayIndex(now);
+  document.getElementById('activePlanNameTag').textContent=active.name;
+  document.getElementById('fullPlan').innerHTML=active.days.map((day,index)=>{
+    const date=new Date(start);date.setDate(start.getDate()+index);
+    const weekday=week[index].name,isToday=index===current,n=day.ex.length;
+    const customName=day.name!==weekday?day.name+' · ':'';
+    const focus=!n && day.focus===week[index].focus?I18n.translate('Pausentag'):day.focus;
+    const sets=day.ex.reduce((sum,exercise)=>sum+Number(exercise[1]),0);
+    const count=n?n+' '+I18n.translate(n===1?'Übung':'Übungen'):'';
+    const rows=day.ex.map(([name,total,target,weight,,,note],i)=>`
+      <div class="week-exercise"><span>${i+1}</span><div><b>${escapeHtml(name)}</b>
+        <small>${total} ${I18n.translate(total===1?'Satz':'Sätze')} · ${escapeHtml(target)}${weight>0?' · '+escapeHtml(formatWeight(weight)):''}</small>
+        ${note?'<p>'+escapeHtml(note)+'</p>':''}</div>
+        </div>`).join('');
+    return `<details class="week-day-card${isToday?' is-today':''}" ${isToday?'open':''}>
+      <summary${isToday?' aria-current="date"':''}>
+        ${weekDateTile(date)}
+        <span class="week-day-copy"><b>${escapeHtml(I18n.translate(weekday))}</b><small>${escapeHtml(customName+focus)}</small></span>
+        <span class="week-day-meta">${isToday?'<em>'+I18n.translate('Heute')+'</em>':''}${count}</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-chevron"/></svg>
+      </summary>
+      <div class="week-day-content">
+        <p class="sub">${n?sets+' '+I18n.translate(sets===1?'Satz':'Sätze'):I18n.translate('Ein freier Tag gehört zu deinem Plan. Du entscheidest, was dir guttut.')}</p>
+        ${rows}
+      </div>
+    </details>`;
+  }).join('');
 }
 
 function createNewPlan(){
@@ -63,19 +91,43 @@ function switchEditDay(index) {
     renderEditDay();
 }
 
+const expandedExercises=new WeakSet();
+function exerciseSummary(exercise){
+  return exercise[1]+' × '+exercise[2]+(exercise[3]>0?' · '+toDisplayWeight(exercise[3])+' '+weightUnit():'');
+}
+function toggleEditExercise(index){
+  const item=editPlanCopy.days[currentEditDayIndex].ex[index],panel=document.getElementById('editFields'+index);
+  if(panel.hidden)expandedExercises.add(item);else expandedExercises.delete(item);
+  panel.hidden=!panel.hidden;
+  document.getElementById('editToggle'+index).setAttribute('aria-expanded',String(!panel.hidden));
+}
 function renderEditDay(){
  const day=editPlanCopy.days[currentEditDayIndex];
- let html=`<div class="editor-day-intro"><label for="editDayFocus">${I18n.translate('Worum geht es an diesem Tag?')}<input class="input" id="editDayFocus" value="${escapeHtml(day.focus)}" oninput="editPlanCopy.days[currentEditDayIndex].focus=this.value"></label><details class="journey-details"><summary>${I18n.translate('Tagesfarbe anpassen')}</summary><select class="input" aria-label="${I18n.translate('Farbe des Tages')}" onchange="editPlanCopy.days[currentEditDayIndex].color=this.value">${[['red','Kraft'],['blue','Ausdauer'],['green','Leicht'],['yellow','Erholung']].map(([value,label])=>'<option value="'+value+'" '+(day.color===value?'selected':'')+'>'+I18n.translate(label)+'</option>').join('')}</select></details></div>`;
+ let html=`<div class="editor-day-intro"><label for="editDayFocus">${I18n.translate('Worum geht es an diesem Tag?')}<input class="input" id="editDayFocus" value="${escapeHtml(day.focus)}" oninput="editPlanCopy.days[currentEditDayIndex].focus=this.value"></label></div>`;
  if(!day.ex.length)html+=`<div class="journey-empty"><b>${I18n.translate('Noch Raum für Bewegung.')}</b><p>${I18n.translate('Füge eine Übung hinzu oder lass diesen Tag als Pause frei.')}</p></div>`;
+ if(day.ex.length)html+=`<button type="button" id="editTransfer" class="text-action" onclick="ForgeSession.openTransfer(currentEditDayIndex)">Einheit verschieben oder kopieren</button>`;
  day.ex.forEach((exercise,index)=>{
-  html+=`<article class="edit-ex"><div class="edit-ex-heading"><b>${I18n.translate('Übung')} ${index+1}</b><div class="editor-order"><button class="icon" type="button" aria-label="${I18n.translate('Nach oben')}" ${index===0?'disabled':''} onclick="moveEditEx(${index},-1)">↑</button><button class="icon" type="button" aria-label="${I18n.translate('Nach unten')}" ${index===day.ex.length-1?'disabled':''} onclick="moveEditEx(${index},1)">↓</button></div></div><label for="editExName${index}">${I18n.translate('Name der Übung')}<input class="input" id="editExName${index}" value="${escapeHtml(exercise[0])}" maxlength="100" oninput="updateEditEx(${index},0,this.value)"></label><div class="editor-ex-fields"><label for="editExSets${index}">${I18n.translate('Sätze')}<input class="input" id="editExSets${index}" type="number" min="1" max="100" step="1" value="${exercise[1]}" oninput="updateEditEx(${index},1,this.value)"></label><label for="editExTarget${index}">${I18n.translate('Wiederholungen oder Zeit')}<input class="input" id="editExTarget${index}" maxlength="50" value="${escapeHtml(exercise[2])}" placeholder="8–12 / 30s" oninput="updateEditEx(${index},2,this.value)"></label><label for="editExWeight${index}">${I18n.translate('Gewicht')} (${weightUnit()})<input class="input" id="editExWeight${index}" type="number" min="0" max="22046" step="0.5" value="${toDisplayWeight(exercise[3])}" oninput="updateEditEx(${index},3,fromDisplayWeight(this.value))"></label></div><details class="journey-details"><summary>${I18n.translate('Persönliche Notiz')}</summary><label for="editExNote${index}">${I18n.translate('Was hilft dir bei der Ausführung?')}<textarea class="input exercise-note-input" id="editExNote${index}" maxlength="300" oninput="updateEditEx(${index},6,this.value)">${escapeHtml(exercise[6]||'')}</textarea></label></details><button class="text-action editor-remove" type="button" onclick="removeEditEx(${index})">${I18n.translate('Übung entfernen')}</button></article>`;
+  const expanded=expandedExercises.has(exercise);
+  html+=`<article class="edit-ex" data-order="${index}">
+    <div class="edit-ex-heading">
+      <button class="drag-handle" id="editGrip${index}" type="button" data-index="${index}" title="Halten und verschieben" aria-label="${escapeHtml(exercise[0])} verschieben" aria-describedby="orderHelp" aria-keyshortcuts="ArrowUp ArrowDown Home End"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grip"/></svg></button>
+      <button type="button" id="editToggle${index}" class="edit-toggle" aria-expanded="${expanded}" aria-controls="editFields${index}" onclick="toggleEditExercise(${index})"><span><b>${escapeHtml(exercise[0])}</b><small>${escapeHtml(exerciseSummary(exercise))}</small></span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
+    </div>
+    <div class="edit-fields" id="editFields${index}" ${expanded?'':'hidden'}><label for="editExName${index}">${I18n.translate('Name der Übung')}<input class="input" id="editExName${index}" value="${escapeHtml(exercise[0])}" maxlength="100" oninput="updateEditEx(${index},0,this.value)"></label><div class="editor-ex-fields"><label for="editExSets${index}">${I18n.translate('Sätze')}<input class="input" id="editExSets${index}" type="number" min="1" max="100" step="1" value="${exercise[1]}" oninput="updateEditEx(${index},1,this.value)"></label><label for="editExTarget${index}">${I18n.translate('Wiederholungen oder Zeit')}<input class="input" id="editExTarget${index}" maxlength="50" value="${escapeHtml(exercise[2])}" placeholder="8–12 / 30s" oninput="updateEditEx(${index},2,this.value)"></label><label for="editExWeight${index}">${I18n.translate('Gewicht')} (${weightUnit()})<input class="input" id="editExWeight${index}" type="number" min="0" max="22046" step="0.1" value="${toDisplayWeight(exercise[3])}" oninput="updateEditEx(${index},3,fromDisplayWeight(this.value))"></label></div><details class="journey-details"><summary>${I18n.translate('Persönliche Notiz')}</summary><label for="editExNote${index}">${I18n.translate('Was hilft dir bei der Ausführung?')}<textarea class="input exercise-note-input" id="editExNote${index}" maxlength="300" oninput="updateEditEx(${index},6,this.value)">${escapeHtml(exercise[6]||'')}</textarea></label></details><button class="text-action editor-remove" type="button" onclick="removeEditEx(${index})">${I18n.translate('Übung entfernen')}</button></div></article>`;
  });
  document.getElementById('editDayContainer').innerHTML=html;document.getElementById('restoreEditExercise')?.classList.toggle('hidden',!lastRemovedExercise);
 }
 
 function updateEditEx(exIdx, fieldIdx, val) {
     if(fieldIdx === 1 || fieldIdx === 3) val = Number(val) || 0;
-    editPlanCopy.days[currentEditDayIndex].ex[exIdx][fieldIdx] = val;
+    const item=editPlanCopy.days[currentEditDayIndex].ex[exIdx];
+    item[fieldIdx]=val;
+    const toggle=document.getElementById('editToggle'+exIdx);
+    if(toggle?.querySelector){
+      toggle.querySelector('b').textContent=item[0]||I18n.translate('Übung');
+      toggle.querySelector('small').textContent=exerciseSummary(item);
+      document.getElementById('editGrip'+exIdx).setAttribute('aria-label',item[0]+' verschieben');
+    }
 }
 function removeEditEx(index){
  const day=editPlanCopy.days[currentEditDayIndex];if(!day.ex[index])return;
@@ -90,14 +142,16 @@ function undoRemoveEditExercise(){
 function moveEditEx(exIdx, dir) {
     let arr = editPlanCopy.days[currentEditDayIndex].ex;
     if(exIdx + dir < 0 || exIdx + dir >= arr.length) return;
-    let temp = arr[exIdx];
-    arr[exIdx] = arr[exIdx+dir];
-    arr[exIdx+dir] = temp;
+    const target=exIdx+dir;
+    arr.splice(target,0,arr.splice(exIdx,1)[0]);
     renderEditDay();
-    document.getElementById('editExName'+(exIdx+dir))?.focus();
+    document.getElementById('editGrip'+target)?.focus({preventScroll:true});
+    const feedback=document.getElementById('orderFeedback');
+    if(feedback)feedback.textContent=arr[target][0]+' · Position '+(target+1)+' von '+arr.length;
 }
 function addExerciseToEdit() {
-    editPlanCopy.days[currentEditDayIndex].ex.push(["Neue Übung/Cardio", 3, "10", 0, "", "", ""]);
+    const item=["Neue Übung/Cardio",3,"10",0,"","",""];
+    expandedExercises.add(item);editPlanCopy.days[currentEditDayIndex].ex.push(item);
     renderEditDay();
     const added=document.getElementById("editExName"+(editPlanCopy.days[currentEditDayIndex].ex.length-1));
     added?.focus();added?.select?.();
@@ -122,8 +176,8 @@ function renderPlansList() {
             </div>
             <div class="plan-actions">
                 ${p.id !== data.activePlanId ? `<button class="btn secondary" onclick="activatePlan(${escapeHtml(JSON.stringify(p.id))})">Aktivieren</button>` : '<span class="tag">AKTIV</span>'}
-                <button class="btn secondary plan-edit-action" onclick="openPlanEditor(${escapeHtml(JSON.stringify(p.id))})">✏️ Bearbeiten</button>
-                <div class="plan-more" onclick="event.stopPropagation()"><button class="icon plan-more-trigger" type="button" aria-label="Weitere Planaktionen" aria-expanded="false" onclick="togglePlanMenu(this)">⋯</button><div class="plan-menu"><button type="button" onclick="closePlanMenus();ForgeSocial.openPublish(${escapeHtml(JSON.stringify(p.id))})"><span>🌐</span> Veröffentlichen</button><button type="button" onclick="closePlanMenus();duplicatePlan(${escapeHtml(JSON.stringify(p.id))})"><span>⎘</span> Kopieren</button>${p.id !== data.activePlanId ? `<button type="button" class="danger-option" onclick="closePlanMenus();deleteMyPlan(${escapeHtml(JSON.stringify(p.id))})"><span>🗑️</span> Löschen</button>` : ''}</div></div>
+                <button class="btn secondary plan-edit-action" onclick="openPlanEditor(${escapeHtml(JSON.stringify(p.id))})"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-edit"/></svg>Bearbeiten</button>
+                <div class="plan-more" onclick="event.stopPropagation()"><button class="icon plan-more-trigger" type="button" aria-label="Weitere Planaktionen" aria-expanded="false" onclick="togglePlanMenu(this)">⋯</button><div class="plan-menu">${`<button type="button" onclick="closePlanMenus();ForgeSocial.openPublish(${escapeHtml(JSON.stringify(p.id))})"><span>🌐</span> Veröffentlichen</button>`}<button type="button" onclick="closePlanMenus();duplicatePlan(${escapeHtml(JSON.stringify(p.id))})"><span>⎘</span> Kopieren</button>${p.id !== data.activePlanId ? `<button type="button" class="danger-option" onclick="closePlanMenus();deleteMyPlan(${escapeHtml(JSON.stringify(p.id))})"><span>🗑️</span> Löschen</button>` : ''}</div></div>
             </div>
         </div>
     `).join("");

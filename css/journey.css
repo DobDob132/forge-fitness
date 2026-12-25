@@ -1,0 +1,154 @@
+/* Activity totals and personal level */
+#progress .story-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+#progress .activity-totals{margin-bottom:20px}
+.activity-totals h2{font-size:19px;margin:0 0 16px}
+#progress .activity-totals .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0}
+.activity-totals .stat{min-width:0;padding:16px 6px}
+.activity-totals .stat b{font-size:clamp(20px,2vw,26px);font-variant-numeric:tabular-nums}
+.activity-totals .stat span{color:var(--muted);font-size:13px}
+#trophies .achievement-level{
+  display:flex;align-items:center;gap:20px;max-width:none;padding:22px;margin:0 0 20px;
+  border-radius:var(--radius);border:1px solid #70505a;background:linear-gradient(115deg,#483039 0%,var(--panel) 70%)
+}
+#trophies .lvl-badge{
+  display:grid;place-items:center;flex:none;width:62px;height:62px;border-radius:50%;
+  font-size:26px;font-weight:720;color:#331e21;background:var(--accent);box-shadow:0 0 0 4px #ffa07e24
+}
+#trophies .level-copy{flex:1;min-width:0}
+#trophies .level-label,#finishProgress>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:3px 12px;flex-wrap:wrap;font-size:14px;color:var(--muted);font-weight:500}
+#trophies .level-label>span:first-child{font-size:19px;color:var(--text);font-weight:680}
+#trophies .xp-bar-bg,.finish-track{background:#17141c;border-radius:8px;overflow:hidden;height:8px;margin:10px 0 6px}
+#trophies .xp-bar-fill,.finish-track i{height:100%;display:block;background:var(--accent);border-radius:8px}
+#levelRemaining{color:var(--accent2);font-size:13px}
+@media(max-width:1150px){
+  #progress .activity-totals .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:630px){
+  #progress .story-numbers>div{display:block;padding:12px}
+  #progress .story-numbers span{font-size:12px;line-height:1.28}
+  #progress .activity-totals .stats{gap:7px}
+  #trophies .achievement-level{padding:18px 14px;gap:14px}
+  #trophies .lvl-badge{width:44px;height:44px;font-size:21px}
+  #trophies .level-label{font-size:12px}
+  .activity-totals .stat span{font-size:12px}
+}
+@media(max-width:385px){
+  #progress .activity-totals .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* The movement viewer sits above the preview and the tour above Settings. */
+#techniqueModal,#tourModal{z-index:1400}
+#techniqueModal>.card,#tourModal>.card{
+  width:min(100%,700px);max-width:700px;overflow:auto;min-width:0;text-align:left;padding:clamp(15px,3vw,26px)
+}
+#techniqueModal header,#tourModal header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+#techniqueModal header>div{min-width:0}
+#techniqueModal h2,#tourModal h2{font-size:clamp(22px,3vw,30px);font-weight:680;line-height:1.16;letter-spacing:-.03em}
+#techniqueModal .eyebrow{margin-bottom:4px}
+#movementSteps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#movementSteps:has(figure:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#movementSteps figure{margin:0;min-width:0}
+.movement-plate{display:block;width:100%;height:auto;max-height:210px;border-radius:14px;background:radial-gradient(ellipse at 60% 20%,#fff5eb,#e7d9d4)}
+#movementSteps figcaption,#movementNotes p{font-size:15px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+#movementSteps b,#movementNotes b{display:block;color:var(--accent2);font-size:14px;margin:12px 0 4px;font-weight:650;line-height:1.3}
+#movementNotes:not(:empty){border-top:1px solid var(--line);margin-top:16px}
+#movementNotes p{margin:0;color:var(--muted);white-space:pre-line;font-size:14px}
+#movementNotes b{color:var(--text)}
+body .technique-link,#workout #workInfoBtn{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;
+  background:transparent;border:0;border-radius:12px;color:var(--accent2);min-width:44px;min-height:44px;cursor:pointer
+}
+body .technique-link{align-self:center;margin-left:auto}
+#workout #workInfoBtn{padding:5px 10px;vertical-align:middle;font-size:14px;font-weight:600;background:#41313b;margin:0 0 5px}
+body .technique-link:hover,#workout #workInfoBtn:hover{background:#513b43}
+.technique-link .ui-icon,#workInfoBtn .ui-icon{width:23px;height:23px}
+.workout-preview-list li>div{min-width:0}
+@media(max-width:600px){
+  #movementSteps,#movementSteps:has(figure:nth-child(3)){grid-template-columns:1fr;gap:16px}
+  #movementSteps figure{display:grid;grid-template-columns:41% 1fr;align-items:center;gap:14px}
+  #movementSteps b{margin-top:0;font-size:13px}
+  #movementSteps figcaption,#movementNotes p{font-size:14px}
+  #movementSteps .movement-plate{min-height:110px}
+  .workout-preview-list li,#plan .week-exercise{gap:8px}
+}
+@media(max-width:355px){
+  #movementSteps figure{gap:9px;grid-template-columns:38% 1fr}
+  #movementSteps figcaption{font-size:13px}
+}
+
+#movementSteps .movement-zoom{position:relative;display:block;border:0;border-radius:14px;padding:0;width:100%;cursor:zoom-in;background:none}
+#movementSteps .movement-zoom .ui-icon{position:absolute;top:6px;right:6px;width:16px;height:16px;color:#625160}
+#movementSteps .large{display:block;grid-column:1/-1}
+#movementSteps .large .movement-zoom{cursor:zoom-out}
+#movementSteps .large .movement-plate{max-height:min(53dvh,370px)}
+#movementSteps .large b{margin-top:10px}
+#movementSteps:has(.large) figure:not(.large){grid-column:1/-1;display:grid;grid-template-columns:30% 1fr;gap:14px;align-items:center}
+#movementSteps:has(.large) figure:not(.large) .movement-plate{max-height:120px}
+#complete #completeHeading:focus{outline:none}
+#complete #workoutEffortValue{white-space:nowrap;flex-shrink:0}
+#finishBonus{margin:-8px 0 18px;font-size:13px;font-weight:600;color:var(--gold)}
+/* First visit */
+#tourModal>.card{max-width:470px}
+#tourModal header{margin:-6px 0 10px}
+#tourProgress{white-space:pre;font-size:12px;letter-spacing:.08em;font-weight:700;color:var(--accent2)}
+#tourModal header button{color:var(--muted);font-size:13px;padding:0 3px}
+#tourVisual{display:flex;border-radius:14px;overflow:hidden;aspect-ratio:2.05;background-size:cover;background-position:center}
+#tourVisual[data-page="0"]{background-image:url('../assets/afterglow/hero.jpg')}
+#tourVisual[data-page="1"]{background:#f1e4dc}
+#tourVisual[data-page="1"] .movement-plate{width:50%;height:100%;border-radius:0;background:transparent}
+#tourVisual[data-page="2"]{background-image:url('../assets/afterglow/together.jpg')}
+#tourModal h2{margin:22px 0 10px;outline:none!important}
+#tourModal p{margin:0;color:var(--muted);line-height:1.6;font-size:15px}
+#tourGoal,#tourModal footer{display:flex;align-items:center;gap:12px;margin:20px 0 0}
+#tourGoal{justify-content:space-between;padding:8px;background:#1a161e;border-radius:14px}
+#tourGoal .icon{font-size:21px;line-height:1}
+#tourGoal .icon:disabled{opacity:.42}
+#tourCount{font-size:17px;font-weight:650}
+#tourModal footer .btn{flex:1;margin:0;min-width:0;width:auto}
+#tourModal footer .btn#tourNext{flex:1.4}
+#replayTour{margin:0;padding-left:0}
+
+/* Single, short result reveal. Every control stays usable during it. */
+#complete>.card{max-width:680px;min-height:0;padding:22px 28px}
+#complete .finish-medal{
+  width:112px;margin:0 auto;color:var(--accent);
+  background:radial-gradient(circle,#ff9e7b20,transparent 71%)
+}
+.finish-medal svg{display:block;width:100%}
+.finish-rays{opacity:0}
+#complete h1{display:block;margin:10px auto 8px;letter-spacing:-.04em}
+#completeNote{font-size:15px;line-height:1.45;margin-bottom:8px}
+#completeText{color:var(--accent2)}
+#completeStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}
+#completeStats .stat:last-child b{color:var(--accent2)}
+#finishProgress{margin:0 0 20px}
+#finishLevel{color:var(--text)}
+#complete .effort-panel{margin:18px 0;padding:15px;background:#211e27;border-color:var(--line)}
+#complete .journey-details{margin-bottom:16px}
+#complete .journey-details summary{padding:12px 0}
+#complete>.card>.btn{margin:0;width:100%}
+@media(max-width:530px){
+  #complete>.card{padding:16px}
+  #complete .finish-medal{width:88px}
+  #complete h1{font-size:26px}
+  #completeStats .stat{padding:12px 4px}
+  #completeStats .stat b{font-size:21px}
+  #finishProgress>div:first-child{font-size:13px}
+}
+@keyframes forge-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes forge-rays{0%{opacity:0;transform:scale(.7)}40%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+@keyframes forge-lift{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes forge-xp{from{width:var(--from)}}
+@media(prefers-reduced-motion:no-preference){
+  #tourVisual[data-page="1"] svg,.celebrate #completeStats .stat,.celebrate #completeHeading{
+    animation:forge-lift .34s var(--ease-out) both
+  }
+  .celebrate .finish-ring,.celebrate .finish-tick{stroke-dasharray:1;animation:forge-draw .53s ease-in-out both}
+  .celebrate .finish-tick{animation-delay:.33s;animation-duration:.3s}
+  .celebrate .finish-rays{transform-origin:center;animation:forge-rays .56s ease-out .44s both}
+  .celebrate #completeHeading{animation-delay:.12s}
+  .celebrate #completeStats .stat:nth-child(1){animation-delay:.21s}
+  .celebrate #completeStats .stat:nth-child(2){animation-delay:.28s}
+  .celebrate #completeStats .stat:nth-child(3){animation-delay:.35s}
+  .celebrate .finish-track i{animation:forge-xp .72s ease-out .36s backwards}
+}

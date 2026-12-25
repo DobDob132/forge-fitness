@@ -1,0 +1,192 @@
+/* Native selection semantics, with FORGE styling for both the field and the open picker. */
+body select.input:not(.native-picker){
+  color:var(--text);background-color:#211d27;border-color:#635567;border-radius:12px;
+  min-height:44px;padding:10px 12px;cursor:pointer;min-width:0;accent-color:var(--accent)
+}
+body select.input option{background:#29232e;color:var(--text);padding:11px}
+body select.input option:checked{background:#50363c;color:#ffd2bc}
+@supports (appearance:base-select){
+  body select.input:not(.native-picker),body select.input:not(.native-picker)::picker(select){appearance:base-select}
+  body select.input:not(.native-picker){display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.35}
+  body select.input:not(.native-picker)::picker-icon{
+    content:"";width:8px;height:8px;flex-shrink:0;transform:rotate(45deg);border:solid var(--accent2);
+    border-width:0 2px 2px 0;margin:-4px 4px 0 auto;transition:transform .18s ease
+  }
+  body select.input:not(.native-picker):open::picker-icon{transform:rotate(225deg);margin-top:4px}
+  body select.input:not(.native-picker)::picker(select){
+    background:#2b2530;border:1px solid #6c5a6e;border-radius:15px;
+    padding:5px;margin-block:5px;max-height:min(350px,48dvh);max-width:calc(100vw - 24px);
+    box-shadow:0 14px 40px #0e0a137a;color:var(--text);scrollbar-color:#77617b #2b2530
+  }
+  body select.input:not(.native-picker) option{min-height:44px;display:flex;align-items:center;gap:10px;background:transparent;border-radius:10px;font-family:inherit;font-weight:500;font-size:15px;line-height:1.35;white-space:normal}
+  body select.input:not(.native-picker) option:checked{background:#51363b;color:#ffd3c0}
+  body select.input:not(.native-picker) option:hover,body select.input:not(.native-picker) option:focus{background:#493b4e;outline:0}
+  body select.input:not(.native-picker) option::checkmark{order:2;margin-left:auto;color:var(--accent)}
+}
+:where(.body-settings,#historyPanel)>summary{list-style:none}
+:where(.body-settings,#historyPanel)>summary::-webkit-details-marker{display:none}
+#bodySettings,#historyPanel{padding:0 17px;border-radius:15px;border:1px solid var(--line);margin:14px 0;background:#211e27}
+#bodySettings>summary,#historyPanel>summary{
+  display:flex;align-items:center;gap:9px;min-height:58px;
+  font-size:17px;font-weight:650;letter-spacing:-.02em;color:var(--text)
+}
+#bodySettings>summary:after,#historyPanel>summary:after{display:none}
+#bodySettings>summary svg,#historyPanel>summary svg,.edit-toggle svg{margin-left:auto;color:var(--accent2);flex:none;transition:transform .2s ease}
+#bodySettings[open]>summary svg,#historyPanel[open]>summary svg,.edit-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#bodySettings[open],#historyPanel[open]{padding-bottom:15px}
+#bodySettings .profile-grid{margin:12px 0}
+#historyPanel{margin-top:18px}
+#historyTotal{color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0}
+#historyPanel .natural-heading{font-size:14px;color:var(--muted);margin:0 0 8px}
+#historyPanel .history-month>summary{min-height:46px}
+#trophies>.grid{grid-template-columns:1fr}
+#transferModal{z-index:1350}
+#transferModal label,#movementSession{display:block;color:var(--muted);font-size:14px;margin-top:13px}
+#transferModal select,#movementSession textarea{margin-top:6px;width:100%}
+#transferModal .btn{width:100%;margin-top:14px}
+.order-help{font-size:13px;line-height:1.4;color:var(--muted);margin:12px 0}
+.visually-quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#planEditModal .edit-ex{display:block;padding:0;overflow:hidden;margin:10px 0;min-width:0}
+#planEditModal .edit-ex-heading,.order-ghost .edit-ex-heading{display:flex;align-items:stretch;gap:2px;margin:0}
+#planEditModal .edit-fields{border-top:1px solid var(--line);padding:14px}
+#planEditModal .edit-fields .input{width:100%;min-width:0}
+#planEditModal .edit-fields label{min-width:0;color:var(--muted)}
+#planEditModal .edit-fields .editor-remove{color:#ffb5a0}
+#planEditModal .edit-ex button:focus-visible{outline-offset:-3px}
+#editTransfer{padding:0 2px;margin:3px 0 0}
+.drag-handle,.edit-toggle{
+  display:flex;align-items:center;min-height:62px;background:transparent;color:var(--text);
+  border:0;font:inherit;gap:9px;padding:9px 14px;text-align:left;border-radius:12px
+}
+.edit-toggle{flex:1;min-width:0;padding-left:4px}
+.edit-toggle span{min-width:0}
+.edit-toggle b,.edit-toggle small{display:block;overflow-wrap:anywhere}
+.edit-toggle b{font-size:16px;font-weight:630;line-height:1.3}
+.edit-toggle small{font-size:13px;color:var(--muted);margin-top:3px}
+body .drag-handle{cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none;justify-content:center;min-width:48px;color:#c3b4c6;padding:0 10px}
+.drag-handle svg{width:23px;height:23px;pointer-events:none}
+.drag-handle:hover,.drag-handle:active{color:var(--accent2);background:#47353b}
+#planEditModal .edit-ex.sorting{background:#49323b!important;border:1px dashed var(--accent)!important}
+.edit-ex.sorting .edit-fields{display:none}
+.edit-ex.sorting .edit-ex-heading{opacity:.15}
+.is-sorting{user-select:none;overflow-anchor:none;scroll-behavior:auto!important;cursor:grabbing}
+.order-ghost{
+  pointer-events:none;position:fixed;z-index:1800;transform:scale(1.035);
+  border-radius:17px;border:1px solid var(--accent);background:#3d313c;
+  box-shadow:0 14px 38px #0e0716a8
+}
+.order-ghost .drag-handle{color:var(--accent)}
+#workout .work-toolbar,.work-actions{display:flex;align-items:center;gap:8px}
+#workout .work-toolbar{margin:0 0 12px;min-height:44px;flex-wrap:wrap}
+#workout .work-toolbar #workDay{margin:0;flex:1;min-width:0;line-height:1.35}
+.work-actions{margin-left:auto}
+#workout .work-toolbar :is(#workInfoBtn,#workMenuBtn,#undoBtn){
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  background:#342d39;color:var(--text);margin:0;border:1px solid #574c5c;border-radius:13px;padding:0 10px
+}
+#workout .work-toolbar :is(#workInfoBtn,#workMenuBtn,#undoBtn){width:44px}
+#workout .work-toolbar #undoBtn{color:var(--accent2)}
+#workout .work-toolbar button .ui-icon{width:21px;height:21px}
+#workout .work-toolbar button:hover{border-color:var(--accent2)}
+#workout .work-toolbar button:active{transform:scale(.94)}
+#workout #workProgress{transition:width .42s var(--ease-out)}
+#workout #setInputs .workout-entry-field{align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
+#workout .workout-entry-field>label{min-height:24px;line-height:1.22;gap:4px;overflow-wrap:anywhere}
+@supports(grid-template-rows:subgrid){
+  #workout #setInputs .workout-entry-field{grid-row:span 3;grid-template-rows:subgrid}
+}
+@media(max-width:420px){
+  #workout #setInputs .workout-entry-field>label{overflow-wrap:normal;hyphens:auto}
+  #workout .session-main .mobile-target-buttons button{padding:10px 6px}
+}
+#workout #setInputs .value-stepper{
+  display:grid;grid-template-rows:44px 54px 44px;grid-template-columns:minmax(0,1fr);
+  border:1px solid #65566a;background:#342e3b;border-radius:15px;overflow:hidden;padding:0;gap:0
+}
+#workout #setInputs .value-stepper:focus-within{border-color:var(--accent)}
+#workout #setInputs .entry-value{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  background:#19161e;border-block:1px solid #504456;margin:0;padding:0 6px;cursor:text;
+  font-variant-numeric:tabular-nums
+}
+#workout .session-main #setInputs .entry-value input{
+  flex:0 1 auto;min-width:1ch;max-width:100%;width:100%;height:100%;min-height:0;
+  font-weight:650;font-size:clamp(21px,6.3vw,26px);font-variant-numeric:tabular-nums;
+  background:transparent;padding:0;border:0;border-radius:0;margin:0;box-shadow:none;
+  appearance:textfield;-moz-appearance:textfield;outline:none
+}
+#workout .session-main #setInputs .has-unit input{width:3.5ch;text-align:right}
+@supports(field-sizing:content){
+  #workout .session-main #setInputs .has-unit input{field-sizing:content;width:auto}
+}
+#workout .entry-unit{color:#e2c8bc;font-size:clamp(14px,3.8vw,16px);font-weight:550;line-height:1;flex:none;margin-top:4px}
+#workout #setInputs .entry-value:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+#workout .timerbar i{width:100%;transform-origin:left center;transition:none}
+.value-stepper input::-webkit-inner-spin-button,.value-stepper input::-webkit-outer-spin-button{appearance:none}
+.value-stepper button{display:grid;place-items:center;touch-action:none;user-select:none;-webkit-touch-callout:none;min-height:44px;padding:0;border:0;color:var(--accent2);background:transparent}
+.value-stepper button:focus-visible{outline-offset:-4px}
+.value-stepper button .ui-icon{height:24px;width:24px;stroke-width:2.4}
+.value-stepper button.step-more svg{transform:rotate(180deg)}
+.value-stepper button:hover{background:#493846}
+.value-stepper button:is(:active,.held){background:#6b4648;color:#ffe4d5}
+#workout .timer .timer-toggle{display:inline-flex;align-items:center;justify-content:center;color:var(--accent2);min-width:54px}
+.timer-toggle svg{width:20px;height:20px}
+#workMenu{align-items:stretch;justify-content:flex-end;z-index:1350;padding:0}
+#workMenu>.card{
+  margin:0;width:min(345px,90vw);border-radius:22px 0 0 22px!important;
+  max-height:100dvh;overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 16px 22px
+}
+#workMenu header{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+#workMenu h2{font-size:22px}
+#workMenu button.menu-action{
+  width:100%;border:0;border-top:1px solid var(--line);display:flex;align-items:center;
+  text-align:left;gap:16px;min-height:66px;background:transparent;font-size:16px;
+  color:var(--text);font-weight:600;padding:16px 10px;line-height:1.4
+}
+#workMenu button.menu-action:hover{background:#392f3d;border-radius:12px}
+#workMenu button.menu-action svg{width:22px;height:22px;color:var(--accent2);flex:none}
+#workMenu button.menu-action small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:4px}
+#workMenu .menu-action.end-action{color:#ffbca8}
+#endModal{z-index:1380}
+#endModal>.card{max-width:440px}
+#endModal .btn{width:100%;margin-top:10px}
+#endModal #endDiscard{color:#ffb2a1}
+#endSave:disabled{opacity:.5}
+body.workout-wide .top,body.workout-wide .app-sidebar{display:none!important}
+body.workout-wide .app{max-width:780px!important;margin:auto!important;padding:14px!important}
+body.workout-wide .session-main{width:100%!important;max-width:none!important}
+#movementClip{margin:0 0 16px}
+.clip-stage{width:100%;aspect-ratio:12/7;max-height:min(32dvh,276px);background:#f3e7df;border-radius:15px;position:relative;overflow:hidden}
+.clip-stage :is(video,img){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#f3e7df}
+.clip-toggle{
+  position:absolute;bottom:10px;left:10px;height:45px;width:45px;display:grid;place-items:center;
+  background:#2a222e;color:var(--accent2);border-radius:50%;border:0;box-shadow:0 3px 10px #38233538
+}
+.clip-toggle svg{width:19px;height:19px}
+.clip-strip{display:flex;align-items:center;gap:13px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.clip-strip input{flex:1;min-width:0;min-height:34px;margin:0;accent-color:var(--accent);cursor:pointer}
+#workSuggestion:not(.hidden){margin:12px 0 5px;padding:13px 15px;border-radius:12px;background:#423139;color:var(--text)}
+#workSuggestion>b{color:var(--accent2)}
+@media(max-width:500px){
+  #bodySettings,#historyPanel{padding-inline:12px}
+  #historyPanel>summary{font-size:15px}
+  #historyTotal{font-size:12px}
+  #workout .session-main .inputs{column-gap:9px;row-gap:7px}
+  #workout #setInputs .workout-entry-field>label{font-size:13px}
+  #workout .session-main .timer{padding:13px}
+  #workout .session-main .timer .controls>.btn{padding-inline:9px;min-width:48px}
+  #workout .session-main .timer .controls{justify-content:center}
+  #planEditModal .edit-fields{padding:12px}
+}
+@keyframes menu-in{from{transform:translateX(100%);opacity:.5}to{transform:none;opacity:1}}
+@keyframes lift-card{from{transform:scale(1)}to{transform:scale(1.035)}}
+@keyframes reveal-editor{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  #workMenu[style*="display: flex"]>.card{animation:menu-in .24s var(--ease-out)}
+  #workMenu.closing[style*="display: flex"]>.card{animation:menu-in .19s ease-in reverse both}
+  .order-ghost{animation:lift-card .17s var(--ease-out)}
+  #planEditModal .edit-fields:not([hidden]),#bodySettings[open]>.profile-grid,#historyPanel[open]>#historyList{animation:reveal-editor .2s var(--ease-out)}
+}
+@media(prefers-reduced-motion:reduce){
+  #workout #workProgress,.edit-toggle svg,#historyPanel>summary svg,#bodySettings>summary svg{transition:none}
+}

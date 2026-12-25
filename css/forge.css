@@ -1,0 +1,309 @@
+/* FORGE 2.0. Photo, workout and weekly rhythm. */
+:root{
+ --bg:#19161e;--panel:#25212b;--panel2:#352e3a;--line:#49404d;
+ --text:#fff8f2;--muted:#cdc3ce;--accent:#ffa07e;--accent2:#ffc1a8;
+ --training-muted:var(--muted);--training-ink:var(--text);--training-edge:#78697c;
+ --radius:18px;--good:#9cd8be;--gold:#ffce90;
+ color-scheme:dark;scroll-padding-bottom:100px
+}
+[hidden],.hidden,body:before,.sidebar-wave{display:none!important}
+body{background:var(--bg);font:15px/1.48 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;letter-spacing:0;color:var(--text)}
+body :is(button,input,textarea,select){font-family:inherit}
+body :is(h1,h2,h3,b,strong,.section-title,.sub,.record,.tag,.week-day-content){overflow-wrap:anywhere}
+body :is(button,summary,a,textarea,select,input):focus-visible{outline:3px solid #ffc5a8!important;outline-offset:3px}
+body :is(button,summary,.btn,.icon){cursor:pointer;touch-action:manipulation}
+body :is(.icon,.btn,.text-action,.journey-tabs button,.settings-tabs button,.edit-tab-btn,.input){min-height:44px}
+body :is(.icon,.top .icon,.editor-order .icon){min-width:44px;min-height:44px}
+body .input{font-size:16px;background:#1c1922;border:1px solid #716378;border-radius:11px;color:var(--text)}
+body .input::placeholder{color:#b4aab7}
+body .btn,#home #homeStartWorkout{font-size:14px;font-weight:680;line-height:1.28;border:1px solid transparent;border-radius:12px;background:var(--accent);color:#281916;padding:12px 17px;box-shadow:none}
+body .btn.secondary,body .icon,#home .home-actions .btn.secondary{border-color:#5f5365;background:var(--panel2);color:var(--text);border-radius:12px}
+body .btn.danger{background:#7d303f;color:#fff4ef}
+body .text-action,body .eyebrow{color:var(--accent2)}
+body .card,body .modal>.card,body .journey-details,body .edit-ex,body .published-plan,body .ms-card,body .record.plan-library-card,body .personal-record,body .stat,body dialog{
+ background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none;border-radius:var(--radius)!important;color:var(--text)
+}
+body .modal{background:#0d0a11bd;backdrop-filter:blur(5px);padding:12px}
+body .modal>.card{max-height:calc(100dvh - 30px);overscroll-behavior:contain}
+body .modal>.card :is(h2,h3){margin:0}
+body:has(.modal[style*="display: flex"]){overflow:hidden}
+body .journey-details,body .edit-ex,body .stat,body .personal-record{background:#1e1b24!important;border-radius:13px!important}
+body .journey-page-header{padding:8px 0 0;margin:0 0 22px;min-height:0;border:0;border-radius:0;background:none}
+body .journey-page-header:not(:has(>img)):after{content:none}
+body .journey-page-header h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.04em;margin:4px 0 10px}
+body .journey-page-header p,.goal-caption,.account-note{color:var(--muted);font-size:14px;line-height:1.5}
+body :is(.plan-tabs,.journey-tabs,.social-tabs,.settings-tabs,.progress-story,.settings-savebar,.plan-editor-card>.controls){background:#211d27;border-color:var(--line)}
+body :is(.plan-tabs,.journey-tabs,.social-tabs,.settings-tabs) button.active,body .edit-tab-btn.active{background:#4b363b;color:#ffd2bd;border-color:#805248}
+body .ms-card.unlocked{border-color:#ba7966!important}
+body .week-exercise>span,body .preview-order,body .badge{background:#44323a;color:#ffc2ac}
+body .progressbar i,body .timerbar i,body .xp-bar-fill,body .ms-progress-fill,#home .home-goal .progressbar i{background:var(--accent)}
+body .toast{background:#fff0df;color:#261c24;z-index:1500;pointer-events:none}
+body .app{max-width:1480px}
+body .top{justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+.top-caption{display:flex;align-items:baseline;gap:16px}
+.top-caption b{font-size:23px;letter-spacing:-.6px}
+.top-caption span,.cloud-state{font-size:13px;color:var(--muted)}
+.top .brand small{color:var(--accent2);letter-spacing:1.5px;margin-top:3px}
+.top .brand:after{display:none}
+.top-tools,.tool-group{display:flex;align-items:center}
+.top-tools{gap:10px}
+.tool-group{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:2px;gap:3px}
+.top .tool-group .icon{
+ position:relative;width:46px;height:44px;padding:0;border:0;border-radius:12px;
+ color:#e7dee7;background:transparent;box-shadow:none
+}
+.top .tool-group .icon+.icon:before{
+ content:"";position:absolute;left:-2px;top:13px;width:1px;height:18px;background:var(--line)
+}
+.top .tool-group .ui-icon{width:21px;height:21px;stroke-width:1.8}
+.top .tool-group .icon:is(:active,:focus-visible){color:var(--accent2);background:#47353b}
+@media(hover:hover){
+ .top .tool-group .icon:hover{color:var(--accent2);background:#40313a}
+}
+@media(max-width:500px){
+ .top .tool-group .icon{width:44px}
+}
+.app-sidebar .sidebar-brand{letter-spacing:-1px;margin:0 0 38px}
+.sidebar-brand>span{display:inline-block;width:7px;height:21px;background:var(--accent);border-radius:1px;margin:0 0 0 6px;transform:skew(-16deg)}
+.app-sidebar .sidebar-note{color:var(--muted);font-size:13px}
+#nav button{color:var(--muted);font-weight:600;min-height:50px;border-radius:13px}
+#nav button.active{background:#443038;color:#ffb494;box-shadow:none}
+#nav .active .ui-icon{stroke-width:2}
+#home .home-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr);grid-template-areas:"hero hero" "list goal" "list activity" "week week" "extra extra";gap:16px;align-items:stretch}
+#home .home-grid>.card{grid-column:auto;margin:0;min-width:0;animation:none}
+#home .home-grid>.home-hero{grid-area:hero;position:relative;display:block;isolation:isolate;min-height:0;padding:0;overflow:hidden;border:0!important;border-radius:22px!important}
+#home .home-hero>.hero-art{position:absolute;inset:0;min-height:0;width:100%;height:100%;object-position:70% 9%;animation:none;filter:none}
+#home .home-hero:after{background:linear-gradient(90deg,#18121bf7 0%,#1d141dd6 31%,#22151f42 64%,#22151f00 85%)}
+#home .home-hero>.hero-copy{display:flex;justify-content:center;align-items:flex-start;width:100%;max-width:none;min-height:clamp(276px,34vh,355px);padding:clamp(22px,3vw,42px);animation:none}
+#home .hero-workout{background:none;backdrop-filter:none;padding:0;width:100%;max-width:62%;border:0;box-shadow:none}
+#home .hero-workout .eyebrow{font-size:13px;font-weight:650;letter-spacing:.045em;color:#ffd3bd;line-height:1.5}
+#home .hero-workout .title{letter-spacing:-.045em;line-height:1.07;font-weight:750;font-size:clamp(40px,4.6vw,65px);color:#fff8f4;text-transform:none}
+#home .hero-workout .sub{font-size:16px;color:#faecea;margin:12px 0 0;font-weight:500;white-space:pre-wrap}
+#home .home-actions{display:flex;align-items:center;gap:10px;margin:26px 0 0;flex-wrap:wrap}
+#home .home-actions .btn,#home #homeStartWorkout{min-height:50px;font-size:15px;width:auto;padding:12px 19px}
+#home #homeStartWorkout:before{content:"";border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid currentColor}
+#home .home-actions .btn.secondary{background:#231c23d9;border-color:#ffffff69}
+#home .home-grid>.lineup{grid-area:list}
+#home .home-grid>.home-goal{grid-area:goal}
+#home .home-grid>.home-activity{grid-area:activity;min-height:0}
+#home .home-grid>.week{grid-area:week}
+#home .home-grid>.template-shelf{grid-area:extra}
+#home .week{padding:0 20px}
+#home .week>summary{font-size:16px;padding:17px 0;color:var(--text);font-weight:650}
+#home #weekList{margin-bottom:18px}
+#home .home-week-day{background:#211e27;border-color:var(--line)}
+#home .home-week-day.is-today{background:#402f37}
+#home .home-card-heading{margin:0 0 12px}
+#home .home-card-heading h2{font-size:19px;letter-spacing:-.4px}
+#home .home-goal b{font-size:21px}
+#home .home-goal .progressbar{height:6px;background:#483c4b}
+#home .week-pips{margin:12px 0 0;gap:1px}
+#home .week-pip{font-size:12px;color:var(--muted);gap:8px}
+#home .week-pip i{height:28px;width:28px;border-color:#b08e86;font-size:15px;opacity:1}
+#home .week-pip.is-done i{color:#15211b;background:var(--good);border-color:var(--good)}
+#home .week-pip.is-today i{outline-color:var(--accent)}
+#home .week-legend,#home .goal-caption{font-size:12px;line-height:1.5;color:var(--muted)}
+#home .activity-total,#home .goal-percent{font-size:14px;font-weight:600;color:var(--accent2)}
+#home .activity-chart svg{max-height:142px}
+#home .chart-label{fill:var(--muted);font-size:10px}
+#home .chart-grid{stroke:#493e4a}
+.set-line{appearance:none;display:grid;grid-template-columns:34px minmax(0,1fr) 18px;gap:3px 14px;padding:17px 0;border:0;border-top:1px solid var(--line);align-items:center;width:100%;text-align:left;background:none;color:var(--text)}
+.set-line>span:first-child{grid-row:1/3;font-size:13px;color:var(--accent2);font-weight:650;font-variant-numeric:tabular-nums}
+.set-line b{font-size:17px;line-height:1.35;font-weight:620}
+.set-line small{grid-column:2;font-size:14px;color:var(--muted)}
+.set-line span:last-child{grid-column:3;grid-row:1/3;font-size:24px;color:var(--muted)}
+.set-line:hover b,.set-line[aria-current] b{color:var(--accent2)}
+#workout .session-workspace{display:block;max-width:780px;padding:clamp(14px,3vw,32px);margin:0 auto}
+#workout .session-main{width:100%;max-width:none;margin:0;padding:0;grid-column:auto}
+#workout #workDay{display:inline-block;max-width:60%;text-align:left;overflow-wrap:anywhere}
+#workout .session-main #workName{font-size:clamp(25px,4vw,40px);margin:8px 0;letter-spacing:-.03em}
+#workout .session-main .inputs{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#workout .session-main .inputs input{min-height:57px;font-size:25px;background:#19161e;text-align:center}
+#workout .session-main .controls{gap:9px;flex-wrap:wrap}
+#workout .session-main #finishSetBtn{font-size:16px;flex-basis:100%}
+#workout #restNext{font-size:22px;font-weight:650}
+#workout .session-main .timer .time{font-size:clamp(44px,9vw,78px);color:var(--accent2)}
+@media(min-width:981px){
+ body .app{padding:24px 3.3vw 40px;column-gap:clamp(20px,3vw,50px)}
+ .app .app-sidebar{border-right:1px solid #39333e;background:none;padding:10px 18px 22px 0;min-height:calc(100dvh - 60px);border-radius:0}
+ .sidebar-note{margin-top:auto!important}
+}
+@media(max-width:980px){
+ .top-caption{display:none}
+ .app .nav{background:#26212c;border-color:var(--line)}
+}
+@media(max-width:760px){
+ body .app{padding:12px 14px calc(92px + env(safe-area-inset-bottom))}
+ body .top{margin:0 0 13px}
+ body .top>.brand{font-size:24px;line-height:1.05}
+ .top .brand small{font-size:9px;margin-top:3px}
+ #nav{left:0;right:0;bottom:0;padding:5px 5px max(6px,env(safe-area-inset-bottom));border-radius:17px 17px 0 0;background:#25212b;gap:1px}
+ #nav button{min-height:55px;gap:5px;font-size:clamp(9px,2.7vw,12px);border-radius:11px;letter-spacing:-.1px}
+ #home .home-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "goal" "list" "activity" "week" "extra";gap:12px}
+ #home .home-hero>.hero-copy{padding:114px 18px 18px;justify-content:end;min-height:302px}
+ #home .home-hero>.hero-art{object-position:70% 26%}
+ #home .home-hero:after{background:linear-gradient(0deg,#18131b 0%,#1b141de3 39%,#1d151d5c 69%,transparent 100%)}
+ #home .hero-workout{max-width:none}
+ #home .hero-workout .title{font-size:clamp(32px,9vw,44px)}
+ #home .hero-workout .sub{font-size:14px;margin-top:8px}
+ #home .hero-workout .eyebrow{font-size:12px}
+ #home .home-actions{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:17px}
+ #home .home-actions .btn,#home #homeStartWorkout{padding:10px 6px;font-size:14px;width:100%;height:100%}
+ #home .home-card-heading h2{font-size:18px}
+ #home .home-grid>.card:not(.home-hero){padding:15px 16px}
+ #home .home-grid>details.card:not(.home-hero){padding-block:0}
+ #home .home-card-heading{margin-bottom:6px}
+ #home .goal-caption{margin-top:8px}
+ #home .week-legend{font-size:11px}
+ #home .week-pip i{width:26px;height:26px}
+ .set-line{grid-template-columns:24px minmax(0,1fr) 12px;gap:3px 10px;padding:14px 0}
+ .set-line b{font-size:16px}
+ body .journey-page-header{padding:4px 2px 0;margin-bottom:16px}
+ body .journey-page-header p{font-size:14px;margin-bottom:0}
+ body .journey-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ body .journey-tabs button{min-width:0;padding:8px 2px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ body .week-day-card>summary{padding:14px 10px;gap:10px}
+ body .week-day-card .week-day-meta{max-width:27%;text-align:right}
+ body .week-day-content{padding:0 12px 14px}
+ body .modal>.card{padding:17px}
+ body .plan-editor-card>.controls{bottom:-17px;margin:12px -17px -17px!important;padding:12px}
+ #workout .session-main .mobile-target-buttons{display:flex;gap:8px}
+ #workout .session-main .mobile-target-buttons button{flex:1;min-width:0}
+}
+@media(max-width:365px){
+ body .app{padding-inline:9px}
+ #home .home-hero>.hero-copy{padding-inline:13px}
+ #home #homeStartWorkout:before{display:none}
+ #home .home-actions .btn,#home #homeStartWorkout{font-size:13px}
+ #nav button{font-size:9px}
+ body .top .icon{min-width:44px}
+}
+/* A date is useful next to the full weekday. Keep plan colours out of the calendar. */
+#plan .week-schedule{padding:0;overflow:hidden}
+.schedule-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px}
+.schedule-head>div{min-width:0}
+.schedule-head span{font-size:13px;color:var(--muted)}
+.schedule-head h2{margin:2px 0 0;font-size:21px;line-height:1.25;letter-spacing:-.025em}
+.schedule-head .edit-week,.plan-edit-action,.week-actions .text-action{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.schedule-head .edit-week{flex:none;padding:9px 14px;font-size:13px}
+#plan .week-day-card{
+ margin:0;border:0;border-top:1px solid #423944;border-radius:0;
+ background:transparent;scroll-margin-block:16px
+}
+#plan .week-day-card[open]{background:#2b2630}
+#plan .week-day-card>summary{padding:15px 24px;gap:16px;min-height:74px;background:transparent}
+#plan .week-day-card>summary:after{display:none}
+#plan .week-day-card.is-today>summary{background:#3c2d35}
+#plan .week-day-card>summary>.ui-icon,#weekList .ui-icon{color:var(--muted);width:19px;height:19px;stroke-width:2}
+#plan .week-day-card[open]>summary>.ui-icon{transform:rotate(180deg);color:var(--accent2)}
+#weekList .ui-icon{transform:rotate(-90deg)}
+.week-date{
+ flex:none;width:44px;height:48px;display:grid;place-items:center;align-content:center;gap:3px;
+ background:#34303a;color:#eee8ee;border-radius:12px;line-height:1;font-variant-numeric:tabular-nums
+}
+.week-date>span{font-size:10px;text-transform:uppercase;letter-spacing:.065em;font-weight:650;color:var(--muted)}
+.week-date>b,#home .week-date>b{font-size:18px;font-weight:680;letter-spacing:-.02em}
+.is-today .week-date{background:#ffb295;color:#301c1b}
+.is-today .week-date>span{color:#572d24}
+#plan .week-day-copy small{color:var(--muted);line-height:1.35}
+#plan .week-day-meta{gap:2px;font-size:13px;font-variant-numeric:tabular-nums}
+#plan .week-day-meta em{font-size:12px;letter-spacing:.02em;text-transform:none;font-weight:650}
+#plan .week-day-content{padding:0 24px 16px}
+#plan .week-day-content>.sub{margin:14px 0 0;font-size:13px;color:var(--muted)}
+#plan .week-exercise>div{min-width:0}
+#plan .week-exercise>span{background:#3d3541;color:#e5dbe8;font-weight:600}
+#plan .week-exercise small{color:var(--muted)}
+.week-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;margin-top:15px}
+.week-actions .text-action{margin:0;padding:6px 0;font-size:13px;color:var(--accent2)}
+.week-actions .text-action:last-child:not(:only-child){margin-left:auto}
+#home .home-week-day{grid-template-columns:44px minmax(0,1fr) auto}
+@media(hover:hover){
+ #plan .week-day-card:not(.is-today)>summary:hover{background:#332d38}
+ #plan summary:hover .ui-icon{color:var(--accent2)}
+}
+@media(max-width:600px){
+ .schedule-head{padding:15px 14px;gap:8px}
+ .schedule-head span{font-size:12px}
+ .schedule-head h2{font-size:17px}
+ .schedule-head .edit-week{font-size:12px;padding:8px 10px}
+ #plan .week-day-card>summary{gap:10px;padding:13px 14px}
+ #plan .week-day-copy small{font-size:13px}
+ #plan .week-day-meta{font-size:12px;max-width:29%}
+ #plan .week-day-content{padding:0 14px 8px}
+ .week-date{width:40px;height:45px}
+ .week-actions{gap:4px 10px}
+ .week-actions .btn{width:100%}
+}
+@media(max-width:370px){
+ #plan .week-day-card>summary{padding-inline:10px;gap:7px}
+ #plan .week-day-copy b{font-size:14px}
+ #plan .week-day-meta{font-size:11px}
+ .week-actions .text-action{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :root{--ease-out:cubic-bezier(.2,.8,.25,1)}
+ @keyframes enter-view{from{opacity:.5;translate:0 6px}to{opacity:1;translate:0 0}}
+ @keyframes intro-photo{from{scale:1.045}to{scale:1}}
+ @keyframes tool-in{from{opacity:.25;translate:0 -4px}to{opacity:1;translate:0 0}}
+ @keyframes dialog-in{from{opacity:0;translate:0 10px;scale:.988}to{opacity:1;translate:0 0;scale:1}}
+ @keyframes select-icon{0%{scale:.86}60%{scale:1.08}100%{scale:1}}
+ body:not(.auth-locked) .top{animation:tool-in .34s var(--ease-out)}
+ body:not(.auth-locked) .app>section:not(.hidden){animation:enter-view .23s var(--ease-out)}
+ body:not(.auth-locked) #home .home-hero>.hero-art{animation:intro-photo .72s var(--ease-out)}
+ body:not(.auth-locked) #home .home-hero>.hero-copy{animation:enter-view .39s .04s var(--ease-out) backwards}
+ body .modal[style*="display: flex"]>.card{animation:dialog-in .23s var(--ease-out)}
+ #nav button.active .ui-icon{animation:select-icon .28s var(--ease-out)}
+ #plan summary>.ui-icon,.tool-group .ui-icon{transition:transform .26s var(--ease-out)}
+ #plan summary{transition:background-color .2s ease}
+ #plan .week-day-card[open]>.week-day-content{animation:enter-view .21s var(--ease-out)}
+ @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+  #plan .week-day-card::details-content{
+   interpolate-size:allow-keywords;block-size:0;overflow:clip;
+   transition:block-size .25s var(--ease-out),content-visibility .25s allow-discrete
+  }
+  #plan .week-day-card[open]::details-content{block-size:auto}
+ }
+ body button:not(:disabled),#nav button{
+  transition:scale .18s var(--ease-out),background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s var(--ease-out)
+ }
+ body button:not(:disabled):active,#nav button:active{
+  scale:.965;transition-duration:.065s;transform:none;box-shadow:none
+ }
+ .top .tool-group .icon:active .ui-icon{transform:scale(.88)}
+ @media(hover:hover){
+  .top .icon[aria-controls="settingsModal"]:hover .ui-icon{transform:rotate(30deg)}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+#workout #swapExercise{margin:4px 8px;padding:8px;font-size:14px}
+#transferModal label,#swapModal label,#entryModal label{display:grid;gap:6px;margin:14px 0;font-size:14px;text-align:left;color:var(--muted);min-width:0}
+#transferModal select,#swapModal input,#entryModal .input,#sessionNote{width:100%;min-width:0}
+#swapList{display:grid;gap:8px}
+#swapList button{justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+#entryModal{z-index:420}
+#entryModal form{max-width:660px}
+#entryModal .entry-row{display:grid;grid-template-columns:1.55fr .84fr .88fr 44px;gap:8px;align-items:end;border-bottom:1px solid var(--line);padding:10px 0}
+#entryModal .entry-row label{margin:0}
+#entryError{color:#ffb5a2}
+#entryModal .input{padding:10px}
+#entryModal .row{flex-wrap:wrap}
+#entryModal .row label{flex:1 1 140px}
+#histActions{display:grid;gap:10px}
+#workoutPreviewModal .card{overflow-x:hidden}
+#workoutPreviewModal .dialog-photo{max-width:calc(100% + 34px);object-position:65% 18%}
+@media(max-width:760px){
+ body.training-focus #nav,body.training-focus .top{display:none!important}
+ body.training-focus .app{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+ #entryModal .entry-row{grid-template-columns:1fr 1fr 44px}
+ #entryModal .entry-row label:first-child{grid-column:1/-1}
+ #workoutPreviewModal .dialog-photo{margin:-17px -17px 12px;width:calc(100% + 34px)}
+ #home .home-hero>.hero-copy{width:100%}
+}
+
+.journal-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#weeklyVolume{display:block;font-variant-numeric:tabular-nums;font-size:clamp(20px,4vw,30px);letter-spacing:-.03em;color:var(--accent2);margin-bottom:12px}
+#progressStoryText{margin-bottom:6px;color:var(--muted)}
+#activityDate{display:block;width:100%;margin-bottom:12px}

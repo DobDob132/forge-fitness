@@ -8,7 +8,8 @@ function setup(){
   const values=new Map(),elements=new Map();
   const element=id=>{if(!elements.has(id))elements.set(id,{value:'',style:{},classList:{add(){},remove(){},toggle(){},contains(){return true;}},appendChild(){},textContent:''});return elements.get(id);};
   const ctx=vm.createContext({console,Date,Math,JSON,Map,Set,Number,document:{addEventListener(){},querySelectorAll:()=>[],getElementById:element,querySelector:()=>null},window:{addEventListener(){}},navigator:{language:'de'},localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)},setTimeout:()=>0,clearTimeout(){},setInterval:()=>1,clearInterval(){},Chart:function(_el,options){this.options=options;this.destroy=()=>{};},I18n:{translate:x=>x,locale:()=>"de-AT"},toast(){},saveData:async()=>{}});
-  for(const f of ['storage.js','data.js','plans.js','validation.js','calories.js','progress.js','xp.js'])vm.runInContext(read(f),ctx);
+  for(const f of ['storage.js','data.js','plans.js','validation.js','calories.js','utils.js','progress.js','xp.js'])vm.runInContext(read(f),ctx);
+  ctx.ForgeCloud={save:async()=>{}};
   const run=s=>vm.runInContext(s,ctx);
   run(`data.settings={...defaultSettings};payload=JSON.parse(JSON.stringify(data));`);
   return {run,ctx,values,elements};
@@ -22,8 +23,11 @@ test('payload validation migrates legacy body weights and preserves newer activi
   const {run}=setup();run("payload.bodyData=[{date:'2026-11-25',weight:59}];payload.logs=[{date:'2026-11-25',plan:'Joggen',focus:'Cardio',minutes:30,sets:0,type:'activity',activity:'running',distance:5,calories:200,entries:[]}];result=normalizeForgePayload(payload)");
   assert.equal(run('result.bodyData[0].value'),59);assert.equal(run('result.logs[0].distance'),5);assert.equal(run('result.logs[0].type'),'activity');
 });
-test('custom pause values become finite numeric literals',()=>{
-  const {run}=setup();run("payload.settings.customPauses='60, 1e2, Infinity, 0x20, 0, -5, alert(1)';result=normalizeForgePayload(payload)");assert.equal(run('result.settings.customPauses'),'60, 100, 32');
+test('legacy pause shortcuts are removed and exercise pauses validated',()=>{
+  const {run}=setup();run("payload.settings.customPauses='60, 1e2, Infinity, 0x20, 0, -5, alert(1)';result=normalizeForgePayload(payload)");assert.equal(run('result.settings.customPauses'),undefined);
+  run("payload.settings.pause=31;delete payload.settings.exercisePause;result=normalizeForgePayload(payload)");
+  assert.equal(run("result.settings.exercisePause"),61);
+  for(const invalid of [-1,0,1.5,3601,'Infinity','abc'])assert.throws(()=>run('payload.settings.exercisePause='+JSON.stringify(invalid)+';normalizeForgePayload(payload)'));
 });
 test('prototype property names work in history and summary charts',()=>{
   const {run,ctx}=setup();ctx.formatWeight=w=>`${w} kg`;ctx.toDisplayWeight=w=>w;ctx.weightUnit=()=> 'kg';ctx.escapeHtml=String;

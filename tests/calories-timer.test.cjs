@@ -42,3 +42,29 @@ test('exercise timer uses wall time and writes the completed duration into the s
   assert.equal(element('setControls').classList.contains('hidden'),true);
   assert.equal(element('exerciseTimerConfirm').focused,true);
 });
+
+test('timer bars animate once per deadline and freeze at the exact fractional time',()=>{
+  let now=100000;
+  const nodes={},animations=[];
+  const element=id=>nodes[id]??={style:{},classList:{add(){},remove(){}},
+    animate(frames,options){const item={frames,options,cancel(){this.cancelled=true;}};animations.push(item);return item;}};
+  const context=vm.createContext({
+    Date:class extends Date{static now(){return now;}},
+    document:{getElementById:element,addEventListener(){}},window:{},setInterval:()=>1,clearInterval(){},
+    state:{timer:10,timerMax:10,timerEndsAt:now+10000,paused:false},fmt:String
+  });
+  const run=code=>vm.runInContext(code,context);
+  run(read('timer.js'));run('tickPauseTimer()');
+  now+=625;run('tickPauseTimer()');
+  assert.equal(animations.length,1);assert.equal(animations[0].options.duration,10000);
+  run('toggleTimer()');assert.ok(animations[0].cancelled);
+  assert.equal(element('timerBar').style.transform,'scaleX(0.9375)');
+  assert.equal(run('clockSnapshot(false,true).leftMs'),9375);
+  now+=7000;run('toggleTimer()');assert.equal(animations[1].options.duration,9375);
+  run('adjustTimer(15)');assert.equal(animations[2].options.duration,24375);
+  run('setExerciseTimer(30);toggleExerciseTimer()');
+  now+=375;run('tickExerciseTimer();toggleExerciseTimer()');
+  assert.equal(run('clockSnapshot(true,true).leftMs'),29625);
+  assert.equal(animations.at(-1).cancelled,true);
+  run('toggleExerciseTimer()');assert.equal(animations.at(-1).options.duration,29625);
+});

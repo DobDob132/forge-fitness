@@ -46,19 +46,19 @@ test('maximum shortcut fills the upper target and completes the set',async()=>{
 
 test('release version is consistent in app metadata',()=>{
   const root=path.join(__dirname,'..'),pkg=require('../package.json'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),utils=fs.readFileSync(path.join(root,'js/utils.js'),'utf8');
-  assert.equal(pkg.version,'1.16.0');assert.match(html,/FORGE 1\.16\.0/);assert.match(utils,/Version 1\.16\.0/);
+  assert.equal(pkg.version,'2.0.0');assert.match(html,/FORGE 2\.0\.0/);assert.match(utils,/Version 2\.0\.0/);
 });
 
 test('release notes only show the latest three updates and summarize maintenance releases',()=>{
   const utils=fs.readFileSync(path.join(__dirname,'../js/utils.js'),'utf8');
-  assert.match(utils,/v1\.16\.0[\s\S]*v1\.15\.0[\s\S]*v1\.14\.0/);
+  assert.match(utils,/v2\.0\.0[\s\S]*v1\.16\.0[\s\S]*v1\.15\.0/);
   assert.doesNotMatch(utils,/v1\.9\.0/);
 });
 
 test('settings keep every control while organizing them into searchable tabs',()=>{
   const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),css=fs.readFileSync(path.join(root,'css/style.css'),'utf8');
   for(const tab of ['general','training','progression','signals','data'])assert.match(html,new RegExp(`data-settings-panel="${tab}"`));
-  for(const id of ['languageSetting','unitSetting','weeklyGoalSetting','pauseSetting','customPauses','warmupSetting','warmupType','wakeLockSetting','vibrationSetting','soundSetting','shortcutMinSetting','shortcutMaxSetting','progressionWeightStep','progressionRepStep','progressionSecondsStep'])assert.match(html,new RegExp(`id="${id}"`));
+  for(const id of ['languageSetting','unitSetting','weeklyGoalSetting','pauseSetting','exercisePauseSetting','warmupSetting','warmupType','wakeLockSetting','vibrationSetting','soundSetting','shortcutMinSetting','shortcutMaxSetting','progressionWeightStep','progressionRepStep','progressionSecondsStep'])assert.match(html,new RegExp(`id="${id}"`));
   assert.match(html,/id="settingsSearch"/);assert.match(html,/id="signalDiagnostics"/);
   assert.match(html,/class="settings-content"/);
   assert.ok(html.indexOf('class="settings-content"')<html.indexOf('data-settings-panel="data"'));
@@ -74,12 +74,12 @@ test('mobile target buttons show changing exercise values instead of min and max
 });
 
 test('workout inputs keep visible labels and units after values are filled',()=>{
-  assert.match(source,/class="workout-entry-field" for="weightInput"/);
-  assert.match(source,/Gewicht <b>\$\{weightUnit\(\)\}<\/b>/);
-  assert.match(source,/resultLabel/);assert.match(source,/resultUnit/);
+  assert.match(source,/class="workout-entry-field">\s*<label for="weightInput"/);
+  assert.match(source,/id="weightInput"[^>]*>\s*<span class="entry-unit">\$\{weightUnit\(\)\}/);
+  assert.match(source,/resultLabel/);assert.match(source,/id="repInput"[\s\S]*?<span class="entry-unit">Wdh\./);
 });
 
 test('keyboard shortcut hints belong to the repetitions field',()=>{
-  assert.match(source,/for="repInput"[\s\S]*?id="repInput"[\s\S]*?class="workout-shortcuts"[\s\S]*?<\/label><\/div>/);
-  assert.doesNotMatch(source,/for="weightInput"[\s\S]*?class="workout-shortcuts"[\s\S]*?<\/label><label class="workout-entry-field" for="repInput"/);
+  assert.match(source,/for="repInput"[\s\S]*?id="repInput"[\s\S]*?class="workout-shortcuts"[\s\S]*?<\/div>\s*<\/div>/);
+  assert.doesNotMatch(source,/for="weightInput"[\s\S]*?class="workout-shortcuts"[\s\S]*?<\/div>\s*<div class="workout-entry-field">\s*<label for="repInput"/);
 });

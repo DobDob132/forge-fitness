@@ -19,7 +19,10 @@ globalThis.ForgeExperience=(()=>{
     const list=$('workoutPreviewList');list.replaceChildren();
     selected.ex.forEach((exercise,index)=>{
       const row=document.createElement('li'),order=document.createElement('span'),copy=document.createElement('div'),name=document.createElement('b'),detail=document.createElement('small');
-      order.className='preview-order';order.textContent=index+1;name.textContent=exercise[0];detail.textContent=exercise[1]+' '+t('Sätze')+' · '+exercise[2];copy.append(name,detail);row.append(order,copy);list.append(row);
+      order.className='preview-order';order.textContent=index+1;name.textContent=exercise[0];detail.textContent=exercise[1]+' '+t('Sätze')+' · '+exercise[2];copy.append(name,detail);row.append(order,copy);
+      const view=document.createElement('button');view.type='button';view.className='technique-link';view.ariaLabel=t('Ausführung')+' · '+exercise[0];
+      view.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-guide"/></svg>';
+      view.onclick=()=>ForgeMovements.open(exercise);row.append(view);list.append(row);
     });
     $('workoutPreviewWarmup').textContent=t(data.settings.warmup==='ja'?'Wir beginnen mit deinem Aufwärmen.':'Starte ruhig und nimm dir Zeit für die Ausführung.');
     open('workoutPreviewModal');
@@ -38,10 +41,19 @@ globalThis.ForgeExperience=(()=>{
   }
   function renderProgressOverview(){
     const root=$('progressStory');if(!root)return;
-    const week=homeWeekActivity(data.logs),sessions=week.reduce((sum,day)=>sum+day.sessions,0),minutes=week.reduce((sum,day)=>sum+day.minutes,0);
+    const week=homeWeekActivity(data.logs,new Date(),Date.now()),sessions=week.reduce((sum,day)=>sum+day.sessions,0),minutes=week.reduce((sum,day)=>sum+day.minutes,0);
     $('progressWeekSessions').textContent=String(sessions);$('progressWeekMinutes').textContent=Math.round(minutes).toLocaleString(I18n.locale());
-    $('progressAllSessions').textContent=String(data.logs.length);
-    $('progressStoryText').textContent=t(data.logs.length?'Jede gespeicherte Einheit ist ein Teil deines Weges.':'Dein Weg beginnt mit einer Einheit. Hier wird dein Fortschritt sichtbar.');
+    document.getElementById("streak").textContent=streak();
+    document.getElementById("sessions").textContent=data.logs.length;
+    document.getElementById("sets").textContent=data.logs.reduce((a,l)=>a+(l.sets||0),0);
+    document.getElementById("minutes").textContent=Math.round(data.logs.reduce((a,l)=>a+(l.minutes||0),0));
+    document.getElementById("calories").textContent=Math.round(data.logs.reduce((a,l)=>a+(l.calories||0),0));
+    document.getElementById("records").textContent=countRecords();
+    const monday=weekStart().getTime(),now=Date.now();
+    const volume=data.logs.reduce((sum,l)=>Date.parse(l.date)>=monday&&Date.parse(l.date)<=now&&l.type!=='activity'?
+      sum+l.entries.reduce((n,e)=>n+entryVolume(e),0):sum,0);
+    $('progressStoryText').textContent=data.logs.length?'Diese Woche · Gewicht × Wiederholungen':'Dein erstes Training erscheint hier.';
+    $('weeklyVolume').textContent=formatWeight(Math.round(volume*10)/10)+' Trainingsvolumen';
   }
   function achievementView(mode){achievementMode=['all','earned','next'].includes(mode)?mode:'all';document.querySelectorAll('[data-achievement-filter]').forEach(button=>{const active=button.dataset.achievementFilter===achievementMode;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));});renderTrophies();}
   function screenChanged(id){
@@ -51,13 +63,8 @@ globalThis.ForgeExperience=(()=>{
     const heading=$(id)?.querySelector('h1,h2,.section-title');if(heading&&!document.body.classList.contains('auth-locked')){heading.setAttribute('tabindex','-1');requestAnimationFrame(()=>{if(!document.querySelector('.modal[style*="display: flex"]'))heading.focus({preventScroll:true});});}
     window.scrollTo({top:0,behavior:'auto'});
   }
-  function renderWorkoutCue(){
-    const cue=$('workoutCue');if(!cue||!state.day)return;
-    const warmup=!$('warmupPhase').classList.contains('hidden'),pause=!$('pausePhase').classList.contains('hidden');
-    cue.textContent=t(warmup?'Komm erst einmal in Bewegung.':pause?'Durchatmen. Der nächste Satz wartet auf dich.':'Ein Satz nach dem anderen. In deinem Tempo.');
-  }
   function renderCompletion(log){
-    const heading=$('completeHeading');if(heading)heading.textContent=t(log?'Schön, dass du dir Zeit genommen hast.':'Für heute ist Schluss.');
+    const heading=$('completeHeading');if(heading)heading.textContent=t(log?'Training geschafft!':'Für heute ist Schluss.');
     const detail=$('completeEstimate');if(detail)detail.textContent=log?Math.round(Number(log.calories)||0)+' '+t('kcal geschätzt'):t('Noch keine Einheit gespeichert.');
     if($('completeNote'))$('completeNote').textContent=t(log?'Deine Einheit ist gespeichert. Jetzt ist Zeit zum Durchatmen.':'Es wurden keine Sätze erfasst. Du kannst später wieder loslegen.');
   }
@@ -86,8 +93,7 @@ globalThis.ForgeExperience=(()=>{
       if(event.shiftKey&&(document.activeElement===first||document.activeElement===modal)){event.preventDefault();last.focus();}
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
     });
-    const phases=new MutationObserver(renderWorkoutCue);['warmupPhase','activePhase','pausePhase'].forEach(id=>phases.observe($(id),{attributes:true,attributeFilter:['class']}));
-    window.addEventListener('forge-language-change',()=>{renderProgressOverview();renderWorkoutCue();});
+    window.addEventListener('forge-language-change',()=>{renderProgressOverview();});
   }
-  return {init,navigate,saveAndNavigate,openWorkoutPreview,beginWorkout,cancelWorkoutPreview,createPlan,progressView,renderProgressOverview,achievementView,screenChanged,renderWorkoutCue,renderCompletion,closeModal:close,get achievementMode(){return achievementMode;}};
+  return {init,navigate,saveAndNavigate,openWorkoutPreview,beginWorkout,cancelWorkoutPreview,createPlan,progressView,renderProgressOverview,achievementView,screenChanged,renderCompletion,closeModal:close,get progressMode(){return progressMode;},get achievementMode(){return achievementMode;}};
 })();

@@ -7,7 +7,7 @@ function startWorkoutFlow(dayOverride=null) {
   data.current=[];
   lastSetBackup = null;
   document.getElementById("undoBtn").style.display="none";
-  show("workout");
+  show("workout");globalThis.ForgeSession?.render();globalThis.ForgeControls?.progress();
   if(data.settings.keepAwake!==false) requestWakeLock();
 
   if(data.settings.warmup === "ja") {
@@ -15,7 +15,7 @@ function startWorkoutFlow(dayOverride=null) {
       document.getElementById("pausePhase").classList.add("hidden");
       document.getElementById("warmupPhase").classList.remove("hidden");
       document.getElementById("warmupMethodText").textContent = data.settings.warmupType;
-      snapshotWorkout('warmup');
+      globalThis.ForgeControls?.progress();snapshotWorkout('warmup');
   } else {
       beginLifting();
   }
@@ -45,25 +45,51 @@ function finishWarmup() {
     beginLifting();
 }
 
-function beginLifting() {
+function beginLifting(persist=true) {
     document.getElementById("activePhase").classList.remove("hidden");
     document.getElementById("pausePhase").classList.add("hidden");
-    let pauses = (data.settings.customPauses || "30, 60, 90, 120").split(",").map(s=>s.trim()).filter(s=>!isNaN(s)&&s!=="");
-    let btnsHtml = `<button class="btn secondary" style="min-width:auto; padding:5px 8px; font-size:11px;" onclick="setPauseTime(${Number(data.settings.pause)})">Standard</button>`;
-    pauses.forEach(p => { btnsHtml += `<button class="btn secondary" style="min-width:auto; padding:5px 8px; font-size:11px;" onclick="setPauseTime(${p})">${p}s</button>`; });
-    document.getElementById("pauseQuickBtns").innerHTML = btnsHtml;
     renderWorkout();
-    snapshotWorkout('lifting');
+    if(persist)snapshotWorkout('lifting');
 }
 
-function snapshotWorkout(phase='lifting',captureInputs=true){
+function snapshotWorkout(phase='lifting',captureInputs=true,freeze=false){
   if(!state.day)return;
   data.activeWorkout={planId:data.activePlanId,dayId:state.day.id,dayName:state.day.name,focus:state.day.focus,exercise:state.exercise,set:state.set,setsDone:state.setsDone,started:state.started,phase,nextWeight:state.nextWeight,draftWeight:captureInputs?(document.getElementById('weightInput')?.value||''):'',draftReps:captureInputs?(document.getElementById('repInput')?.value||''):'',workoutXp:state.workoutXp||0,xpBaseline:state.xpBaseline};
   data.activeWorkout.day=JSON.parse(JSON.stringify(state.day));
-  data.activeWorkout.elapsedMs=Math.max(0,Date.now()-state.started);
+  const saved=data.activeWorkout;
+  saved.elapsedMs=Math.max(0,Date.now()-state.started);
+  saved.note=state.note||'';
+  saved.planId=state.planId||saved.planId;
+  saved.undo=typeof lastSetBackup==='undefined'?null:lastSetBackup;
+  saved.hasDraft=captureInputs&&phase==='lifting';
+  saved.draftUnit=data.settings.unit;
+  if(phase==='rest')saved.clock=clockSnapshot(false,freeze);
+  else if(phase==='lifting'&&captureInputs&&state.exerciseTimerMax>0)
+    saved.clock=clockSnapshot(true,freeze);
   return saveData();
 }
-function saveWorkoutDraftInputs(){snapshotWorkout('lifting')}
+function saveWorkoutDraftInputs(){if(!state.timerEndsAt&&!state.finishing)snapshotWorkout('lifting')}
+function saveLivePhase(freeze=false){
+  if(!state.day||state.finishing||state.exercise>=state.day.ex.length)return;
+  const phase=state.timerEndsAt?'rest':document.getElementById('warmupPhase').classList.contains('hidden')?'lifting':'warmup';
+  return snapshotWorkout(phase,phase==='lifting',freeze);
+}
+function restoreClock(saved){
+  const c=saved.clock;if(!c)return;
+  const left=c.end&&!c.paused?Math.max(0,Math.min(c.max,(c.end-Date.now())/1000)):(c.leftMs??c.left*1000)/1000;
+  if(saved.phase==='rest'){
+    if(left<=0)return;
+    startPause(left,false,c.max,c.paused);
+  }else if(saved.phase==='lifting'&&state.exerciseTimerMax){
+    state.exerciseTimerMax=c.max;state.exerciseTimer=left;
+    document.getElementById('exerciseTimerInput').value=c.max;updateExerciseTimerUI();
+    if(left===0){
+      const input=document.getElementById('repInput');
+      if(c.end)input.value=c.max+' Sek.';
+      showExerciseTimerConfirmation();
+    }else if(!c.paused)toggleExerciseTimer(false);
+  }
+}
 function resumeWorkout(){
   const saved=data.activeWorkout;if(!saved)return startWorkoutFlow();
   preparePauseSignals();
@@ -71,13 +97,22 @@ function resumeWorkout(){
   if(!day){discardWorkout(true);toast('Der gespeicherte Plan ist nicht mehr vorhanden.');return;}
   state={day:JSON.parse(JSON.stringify(day)),exercise:saved.exercise||0,set:saved.set||0,setsDone:saved.setsDone||0,started:saved.started||Date.now(),timer:data.settings.pause,timerMax:data.settings.pause,timerEndsAt:0,interval:null,paused:false,finishing:false,nextWeight:null,exerciseTimer:0,exerciseTimerMax:0,exerciseTimerEndsAt:0,exerciseTimerInterval:null,exerciseTimerPaused:true,workoutXp:Number(saved.workoutXp)||0,xpBaseline:saved.xpBaseline||captureXPState()};
   if(Number.isFinite(saved.elapsedMs))state.started=Date.now()-saved.elapsedMs;
-  state.nextWeight=saved.nextWeight??null;
-  lastSetBackup=null;document.getElementById('undoBtn').style.display='none';
+  state.nextWeight=saved.nextWeight??null;state.note=saved.note||'';state.planId=saved.planId;
+  lastSetBackup=saved.undo||null;document.getElementById('undoBtn').style.display=lastSetBackup?'inline-flex':'none';
   if(state.exercise>=day.ex.length){finishWorkout();return;}
   show('workout');if(data.settings.keepAwake!==false)requestWakeLock();
   if(saved.phase==='warmup'){document.getElementById('activePhase').classList.add('hidden');document.getElementById('pausePhase').classList.add('hidden');document.getElementById('warmupPhase').classList.remove('hidden');document.getElementById('warmupMethodText').textContent=data.settings.warmupType;}
-  else{document.getElementById('warmupPhase').classList.add('hidden');beginLifting();if(saved.draftWeight!=='')document.getElementById('weightInput').value=saved.draftWeight;if(saved.draftReps)document.getElementById('repInput').value=saved.draftReps;}
-  snapshotWorkout(saved.phase==='warmup'?'warmup':'lifting');
+  else{
+    document.getElementById('warmupPhase').classList.add('hidden');beginLifting(false);
+    if(saved.phase!=='rest'){
+      let weight=saved.draftWeight;
+      if(weight&&saved.draftUnit&&saved.draftUnit!==data.settings.unit)weight=toDisplayWeight(Number(weight)/(saved.draftUnit==='lb'?2.2046226218:1));
+      if(saved.hasDraft||weight)document.getElementById('weightInput').value=weight??'';
+      if(saved.hasDraft||saved.draftReps)document.getElementById('repInput').value=saved.draftReps??'';
+    }
+    restoreClock(saved);
+  }
+  globalThis.ForgeSession?.render();globalThis.ForgeControls?.progress();saveLivePhase();
   toast('Training fortgesetzt.');
 }
 function discardWorkout(silent=false){
@@ -85,15 +120,10 @@ function discardWorkout(silent=false){
   clearInterval(state.interval);clearExerciseTimer();restoreXPState(data.activeWorkout?.xpBaseline||state.xpBaseline);data.activeWorkout=null;data.current=[];state.day=null;state.finishing=false;releaseWakeLock();saveData();renderHome();
 }
 
-function getSmartWeight(name, startWeight) {
-    let allLogs = [...data.logs].reverse().flatMap(l=>l.entries||[]);
-    let lastSet = allLogs.find(x=>x.name===name);
-    return lastSet ? (lastSet.weight ?? startWeight) : startWeight;
-}
-
 function exerciseTargetBounds(exercise){
   const target=String(exercise?.[2]||'').trim(),range=target.match(/(\d+)\s*[-–]\s*(\d+)/),single=target.match(/^\s*(\d+)\s*(s|sek\.?|sec\.?|min(?:uten?)?)?\s*(?:pro|je)?/i);
-  const isMinutes=/\bmin(?:uten?)?\b/i.test(target),isSeconds=!isMinutes&&/(?:\d)\s*(?:s|sek\.?|sec\.?)\b/i.test(target);
+  if(/\bkm\b|\d\s*km\b/i.test(target))return null;
+  const isMinutes=/\d\s*min(?:uten?)?\b/i.test(target),isSeconds=!isMinutes&&/(?:\d)\s*(?:s|sek\.?|sec\.?)\b/i.test(target);
   if(range){const factor=isMinutes?60:1;return {min:Number(range[1])*factor,max:Number(range[2])*factor,kind:(isMinutes||isSeconds)?'seconds':'reps',isRange:true};}
   if(single){const factor=isMinutes?60:1,value=Number(single[1])*factor;return {min:value,max:value,kind:(isMinutes||isSeconds)?'seconds':'reps',isRange:false};}
   return null;
@@ -103,7 +133,19 @@ function progressionStep(kg){const step=Math.max(.5,Number(data.settings.progres
 function getProgressionSuggestion(exercise){
   const bounds=exerciseTargetBounds(exercise),expectedSets=Number(exercise[1]);
   if(!bounds?.isRange||!expectedSets)return null;
-  const sessions=[...data.logs].reverse().map(log=>(log.entries||[]).filter(x=>x.name===exercise[0])).filter(sets=>sets.length);
+  if(data.settings.progressionEnabled===false)return null;
+  const sessions=[],times=[],now=Date.now();
+  const pattern=bounds.kind==='seconds'?/^\d+(?:[.,]\d+)?\s*(s|sek\.?|sec\.?)$/i:/^\d+$/;
+  // A single pass also handles unsorted imports and manual backdating.
+  for(let i=data.logs.length-1;i>=0;i--){
+    const log=data.logs[i],time=Date.parse(log.date);
+    if(log.type==='activity'||!Number.isFinite(time)||time>now||time<=times[1])continue;
+    const sets=(log.entries||[]).filter(x=>x.name===exercise[0]&&pattern.test(String(x.reps).trim()));
+    if(!sets.length)continue;
+    const position=!times.length||time>times[0]?0:1;
+    sessions.splice(position,0,sets);times.splice(position,0,time);
+    if(sessions.length>2){sessions.pop();times.pop();}
+  }
   const fallbackWeight=Number(exercise[3])||0;
   if(!sessions.length)return {weight:fallbackWeight,target:bounds.min,kind:bounds.kind,text:`Sanfter Start bei ${formatProgressionTarget(bounds.min,bounds.kind)}. Danach steigert FORGE schrittweise bis ${formatProgressionTarget(bounds.max,bounds.kind)}.`};
   const lastSession=sessions[0],lastWeight=Number(lastSession[lastSession.length-1].weight)||fallbackWeight;
@@ -127,48 +169,60 @@ function currentWorkoutStepText(){
 
 function renderWorkout(){
   let d=state.day, e=d.ex[state.exercise];
-  clearExerciseTimer();
-  document.getElementById('setControls').appendChild(document.getElementById('undoBtn'));
-  document.getElementById("workDay").textContent=I18n.translate(d.name)+" · "+I18n.translate(d.focus);
+  globalThis.ForgeSession?.render();
+  clearExerciseTimer();state.exerciseTimerMax=0;
   document.getElementById("workStep").textContent=currentWorkoutStepText();
   document.getElementById("workName").textContent=e[0];
   document.getElementById("workTarget").textContent=I18n.translate('Ziel:')+" "+e[2];
   
-  const progression=getProgressionSuggestion(e);
-  let suggestedWeight = state.nextWeight ?? (progression ? progression.weight : getSmartWeight(e[0], e[3]));
-  let isCardio = String(e[2]).toLowerCase().match(/(min|km|sec)/);
-  document.getElementById("workWeight").textContent=e[3]>0?formatWeight(suggestedWeight) : (isCardio ? "Cardio / Eigene" : "Körpergewicht");
-  document.getElementById("workProgress").style.width=((state.exercise+(state.set/e[1]))/d.ex.length*100)+"%";
-  
-  const target=String(e[2]),isPerSide=/\b(pro|je)\s+(seite|bein|arm)\b/i.test(target),targetSeconds=parseExerciseDuration(target);
-  const suggestedResult=progression?.target?formatShortcutResult(progression.target,progression.kind):'';
+  const initial=initialSetValues(e,state.exercise,data.current,data.logs,state.nextWeight);
+  const target=String(e[2]),isPerSide=/\b(pro|je)\s+(seite|bein|arm)\b/i.test(target),targetSeconds=Math.min(86400,parseExerciseDuration(target));
   const minKey=normalizeShortcutKey(data.settings.shortcutMin,'d').toUpperCase(),maxKey=normalizeShortcutKey(data.settings.shortcutMax,'f').toUpperCase(),bounds=exerciseTargetBounds(e);
-  const resultLabel=bounds?.kind==='seconds'?'Zeit / Ergebnis':isPerSide?'Wiederholungen pro Seite':bounds?.kind==='reps'?'Wiederholungen':'Wiederholungen / Info',resultUnit=bounds?.kind==='seconds'?'Sek.':bounds?.kind==='reps'?'Wdh.':'';
+  const resultLabel=bounds?.kind==='seconds'?'Zeit / Ergebnis':isPerSide?'Wiederholungen pro Seite':bounds?.kind==='reps'?'Wiederholungen':'Wiederholungen / Info';
   const mobileTargets=bounds?`<div class="mobile-target-buttons" aria-label="Ziel direkt eintragen">${bounds.isRange?`<button type="button" onclick="applyWorkoutShortcut('min')"><b>${formatShortcutButton(bounds.min,bounds.kind)}</b><small>${escapeHtml(minKey)} · ${I18n.translate('Satz abschließen')}</small></button>`:''}<button type="button" onclick="applyWorkoutShortcut('max')"><b>${formatShortcutButton(bounds.max,bounds.kind)}</b><small>${escapeHtml(maxKey)} · ${I18n.translate('Satz abschließen')}</small></button></div>`:'';
-  document.getElementById("setInputs").innerHTML=`<div class="inputs"><label class="workout-entry-field" for="weightInput"><span>Gewicht <b>${weightUnit()}</b></span><input class="input" id="weightInput" type="number" step=".5" value="${isCardio ? 0 : escapeHtml(toDisplayWeight(suggestedWeight))}" placeholder="${weightUnit()}" oninput="saveWorkoutDraftInputs()"></label><label class="workout-entry-field" for="repInput"><span>${resultLabel}${resultUnit?` <b>${resultUnit}</b>`:''}</span><input class="input" id="repInput" type="text" ${bounds?.kind==='reps'?'inputmode="numeric"':''} value="${escapeHtml(suggestedResult)}" placeholder="${isPerSide ? 'Wdh. pro Seite' : targetSeconds ? 'Ergebnis / Info' : 'Wdh. / Info'}" oninput="saveWorkoutDraftInputs()">${bounds?`<span class="workout-shortcuts" aria-label="Tastenkürzel"><span><kbd>${escapeHtml(minKey)}</kbd> Minimum &amp; Pause</span><span><kbd>${escapeHtml(maxKey)}</kbd> Maximum &amp; Pause</span></span>`:''}</label></div>${mobileTargets}`;
-  renderLastSetContext(e);
+  document.getElementById("setInputs").innerHTML=`<div class="inputs">
+    <div class="workout-entry-field">
+      <label for="weightInput">Gewicht</label>
+      <label class="entry-value has-unit">
+        <input class="input" id="weightInput" type="number" step="any" min="0" inputmode="decimal" value="${escapeHtml(toDisplayWeight(initial.weight))}" oninput="saveWorkoutDraftInputs()">
+        <span class="entry-unit">${weightUnit()}</span>
+      </label>
+    </div>
+    <div class="workout-entry-field">
+      <label for="repInput">${resultLabel}</label>
+      <label class="entry-value${bounds?.kind==='reps'?' has-unit':''}">
+        <input class="input" id="repInput" maxlength="500" type="text" ${bounds?.kind==='reps'?'inputmode="numeric"':''} value="${escapeHtml(initial.result)}" placeholder="${bounds?.kind==='reps'?'':targetSeconds?'Ergebnis / Info':'Wdh. / Info'}" oninput="saveWorkoutDraftInputs()">
+        ${bounds?.kind==='reps'?'<span class="entry-unit">Wdh.</span>':''}
+      </label>
+      ${bounds?`<span class="workout-shortcuts" aria-label="Tastenkürzel"><span><kbd>${escapeHtml(minKey)}</kbd> Minimum &amp; Pause</span><span><kbd>${escapeHtml(maxKey)}</kbd> Maximum &amp; Pause</span></span>`:''}
+    </div>
+  </div>${mobileTargets}`;
+  globalThis.ForgeControls?.steppers(bounds?.kind);
   resetExerciseTimerCompletionUI();
   const exerciseTimer=document.getElementById('exerciseTimer');exerciseTimer.classList.toggle('hidden',!targetSeconds);
   if(targetSeconds){state.exerciseTimer=targetSeconds;state.exerciseTimerMax=targetSeconds;state.exerciseTimerPaused=true;document.getElementById('exerciseTimerInput').value=targetSeconds;updateExerciseTimerUI();}
-  const suggestionEl=document.getElementById('workSuggestion');suggestionEl.classList.toggle('hidden',!progression);suggestionEl.innerHTML=progression?`<span>↗ ${progression.text}</span>`:'';
-  const note=document.getElementById('workNote');note.classList.toggle('hidden',!e[6]);note.textContent=e[6]?`📝 ${e[6]}`:'';
   
   document.getElementById("activePhase").classList.remove("hidden");
   document.getElementById("pausePhase").classList.add("hidden");
 }
 
-function findComparableSet(exercise, logs) {
-  const name=exercise[0], matches=entry=>{
-    if(entry.name!==name||!String(entry.reps??'').trim())return false;
-    const result=String(entry.reps).trim(), bounds=exerciseTargetBounds(exercise);
-    if(bounds?.kind==='reps')return /^\d+$/.test(result);
-    if(bounds?.kind==='seconds')return /^\d+(?:[.,]\d+)?\s*(?:s|sek\.?|sec\.?)$/i.test(result);
-    return true;
+function findComparableSet(exercise,logs,current=[],index=-1){
+  const bounds=exerciseTargetBounds(exercise);
+  const matches=entry=>{
+    if(entry.name!==exercise[0])return false;
+    const result=String(entry.reps??'').trim();
+    if(bounds?.kind==='reps')return /^\d+$/.test(result)&&+result>=1&&+result<=10000;
+    if(bounds?.kind==='seconds')return /^\d+(?:[.,]\d+)?\s*(?:s|sek\.?|sec\.?)$/i.test(result)&&setResultNumber(result)>0&&setResultNumber(result)<=86400;
+    return !!result;
   };
+  // Only the current exercise slot can override a previous workout's values.
+  for(let i=current.length-1;i>=0;i--){
+    if(current[i].exerciseIndex===index&&matches(current[i]))return current[i];
+  }
   let previous=null,newest=-Infinity;
   for(let i=logs.length-1;i>=0;i--){
     const log=logs[i],time=Date.parse(log.date);
-    if(log.type==='activity'||!Number.isFinite(time)||time<=newest)continue;
+    if(log.type==='activity'||!Number.isFinite(time)||time>Date.now()||time<=newest)continue;
     const entries=log.entries||[];
     for(let j=entries.length-1;j>=0;j--){
       if(!matches(entries[j]))continue;
@@ -178,19 +232,13 @@ function findComparableSet(exercise, logs) {
   return previous;
 }
 
-function renderLastSetContext(exercise){
-  const row=document.getElementById('lastSetContext');
-  if(!row)return;
-  const previous=findComparableSet(exercise,data.logs);
-  row.classList.toggle('hidden',!previous);
-  if(!previous)return;
-  const w=Number(previous.weight)||0,r=String(previous.reps).trim(),bounds=exerciseTargetBounds(exercise);
-  document.getElementById('lastSetValue').textContent=(w>0?formatWeight(w)+' × ':'')+r+(bounds?.kind==='reps'?' '+I18n.translate('Wdh.'):'');
-  document.getElementById('useLastSet').onclick=()=>{
-    if(!state.day||state.day.ex[state.exercise]!==exercise)return;
-    document.getElementById('weightInput').value=toDisplayWeight(w);
-    const input=document.getElementById('repInput');input.value=r;
-    saveWorkoutDraftInputs();input.focus();
+function initialSetValues(exercise,index,current,logs,nextWeight){
+  const last=findComparableSet(exercise,logs,current||[],index);
+  if(last)return {weight:last.weight??exercise[3]??0,result:String(last.reps).trim()};
+  const suggestion=getProgressionSuggestion(exercise);
+  return {
+    weight:nextWeight??suggestion?.weight??exercise[3]??0,
+    result:suggestion?.target?formatShortcutResult(suggestion.target,suggestion.kind):''
   };
 }
 
@@ -217,32 +265,28 @@ document.addEventListener?.('keydown',event=>{
 });
 
 function showExerciseInfo() {
-    let e = state.day.ex[state.exercise];
-    let name = e[0];
-    let explanation = e[4] ? e[4] : "Keine Erklärung verfügbar. (Wenn du einen neuen KI-Plan erstellst, wird diese automatisch generiert!)";
-    let equipment = e[5] ? e[5] : "Kein spezifisches Equipment hinterlegt.";
-    
-    let infoHtml = `<b>Ausführung:</b><br>${escapeHtml(explanation)}<br><br><b>Benötigtes Equipment:</b><br>${escapeHtml(equipment)}${e[6]?`<br><br><b>Deine Notiz:</b><br>${escapeHtml(e[6])}`:''}`;
-    showInfoModal("Info: " + name, infoHtml);
-}
-
-function toggleFullscreen() {
-    let btn = document.getElementById("fullscreenBtn");
-    if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(()=>{}); btn.textContent = "Vollbildmodus beenden"; } 
-    else { document.exitFullscreen().catch(()=>{}); btn.textContent = "⛶ Vollbild"; }
+    const exercise=state.day?.ex[state.exercise];
+    if(exercise)ForgeMovements.open(exercise,true);
 }
 
 let setSubmitting=false;
 async function finishSet(){
-  if(setSubmitting||state.finishing||!state.day||state.exercise>=state.day.ex.length)return;
+  if(setSubmitting||state.finishing||state.timerEndsAt||!state.day||state.exercise>=state.day.ex.length)return;
   setSubmitting=true;
   const workout=state;
   try{
   let e=state.day.ex[state.exercise], w=fromDisplayWeight(+document.getElementById("weightInput").value||0), r=document.getElementById("repInput").value.trim();
   if(!r){toast("Bitte Ausführung eintragen");return}
   const weightField=document.getElementById("weightInput");
-  if(weightField.validity?.badInput||!Number.isFinite(w)||w<0||w>10000||r.length>500){toast('Bitte ein gültiges Gewicht und Satzergebnis eingeben.');return;}
-  if(exerciseTargetBounds(e)?.kind==='reps'&&!/^\d+$/.test(r)){
+  if(weightField.value===''||weightField.validity?.badInput||!Number.isFinite(w)||w<0||w>10000||r.length>500){toast('Bitte ein gültiges Gewicht und Satzergebnis eingeben.');return;}
+  const kind=exerciseTargetBounds(e)?.kind;
+  if(kind==='seconds'){
+    const parsed=r.match(/^(\d+(?:[.,]\d+)?)\s*(s|sek\.?|sec\.?|min\.?)?$/i);
+    const seconds=parsed?Math.round(Number(parsed[1].replace(',','.'))*(/^min/i.test(parsed[2])?60:1)):0;
+    if(seconds<1||seconds>86400){toast('Gib die Dauer in Sekunden ein.');return;}
+    r=seconds+' Sek.';
+  }
+  if(kind==='reps'&&(!/^\d+$/.test(r)||Number(r)<1||Number(r)>10000)){
     toast(I18n.translate('Bitte eine ganze Zahl für die Wiederholungen eingeben.'));
     document.getElementById('repInput').focus?.();return;
   }
@@ -254,27 +298,32 @@ async function finishSet(){
   if(current1RM&&prevBest>0&&current1RM>prevBest+0.01){addXP(25,"Neuer 1RM-Rekord: "+e[0]);toast("🏆 Neuer 1RM-Rekord!");}
 
   clearExerciseTimer();
-  data.current.push({name:e[0], weight:w, reps:r});
+  data.current.push({name:e[0], weight:w, reps:r,exerciseIndex:state.exercise});
   addXP(10, `Satz beendet: ${e[0]}`);
   state.workoutXp=(state.workoutXp||0)+((Number(data.xp)||0)-xpBefore);
   
-  state.nextWeight=null;
+  state.nextWeight=w;
   state.set++; state.setsDone++;
   let isExerciseDone = false;
   if(state.set>=e[1]){state.set=0; state.exercise++; state.nextWeight=null; isExerciseDone = true;}
   
   const completed=state.exercise>=state.day.ex.length;
-  if(!completed)await snapshotWorkout('lifting',false);
+  if(!completed){
+    startPause(isExerciseDone ? (data.settings.exercisePause??data.settings.pause+30) : data.settings.pause,false);
+    await snapshotWorkout(state.timerEndsAt?'rest':'lifting',false);
+  }
   if(state!==workout||!state.day||state.finishing)return;
-  document.getElementById("undoBtn").style.display="inline-block";
+  globalThis.ForgeControls?.progress();
+  document.getElementById("undoBtn").style.display="inline-flex";
   if(completed){ await finishWorkout(); }
-  else{ preparePauseSignals();startPause(isExerciseDone ? data.settings.pause + 30 : data.settings.pause); }
+  else{ globalThis.ForgeSession?.render(); }
   }finally{setSubmitting=false;}
 }
 
 async function undoLastSet(){
   if(!lastSetBackup){toast("Nichts zum Rückgängig machen");return}
-  clearInterval(state.interval);state.timerEndsAt=0;
+  clearInterval(state.interval);state.timerEndsAt=0;state.paused=false;
+  globalThis.stopClockBar?.('timerBar');
   data.current=data.current||[];data.current.length=Math.min(data.current.length,lastSetBackup.currentLength);
   if(lastSetBackup.kind==='completed')restoreXPState(lastSetBackup.xpState);
   state.exercise=lastSetBackup.exercise; state.set=lastSetBackup.set; state.setsDone=lastSetBackup.setsDone; state.nextWeight=lastSetBackup.nextWeight??null;
@@ -289,13 +338,15 @@ async function undoLastSet(){
 }
 
 function skipSet(){
+  if(state.timerEndsAt||Date.now()<(state.skipUntil||0))return;
+  state.skipUntil=Date.now()+450;
   if(setSubmitting||state.finishing||!state.day||state.exercise>=state.day.ex.length)return;
   clearExerciseTimer();
   lastSetBackup={ kind:'skipped', exercise:state.exercise, set:state.set, setsDone:state.setsDone, nextWeight:state.nextWeight, currentLength:(data.current||[]).length, workoutXp:state.workoutXp||0 };
   state.set++;
   if(state.set>=state.day.ex[state.exercise][1]){state.set=0; state.exercise++;state.nextWeight=null;}
-  if(state.exercise<state.day.ex.length)snapshotWorkout('lifting',false);
-  document.getElementById("undoBtn").style.display="inline-block";
+  if(state.exercise<state.day.ex.length){state.exerciseTimerMax=0;snapshotWorkout('lifting',false);}
+  document.getElementById("undoBtn").style.display="inline-flex";
   if(state.exercise>=state.day.ex.length) finishWorkout(); else renderWorkout();
 }
 
@@ -306,22 +357,26 @@ async function finishWorkout(){
   const finishedDay=state.day,mins=Math.max(1,(Date.now()-state.started)/60000),effort=5,calories=(data.current||[]).length?estimateCalories({activity:'strength',effort,minutes:mins}):0,entries=distributeCalories(data.current||[],calories);
   data.activeWorkout=null;
   if(entries.length>0){
-    completedWorkoutLog={date:new Date().toISOString(),type:'strength',plan:finishedDay.name,focus:finishedDay.focus,sets:state.setsDone,minutes:mins,calories,effort,entries};
+    completedWorkoutLog={date:new Date().toISOString(),type:'strength',note:state.note||'',plan:finishedDay.name,focus:finishedDay.focus,sets:state.setsDone,minutes:mins,calories,effort,entries};
     data.logs.push(completedWorkoutLog);
-    const xpBefore=Number(data.xp)||0;addXP(50, "Training beendet!");state.workoutXp=(state.workoutXp||0)+((Number(data.xp)||0)-xpBefore);
+    const xpBefore=Number(data.xp)||0;addXP(50, "Training beendet!",false);state.workoutXp=(state.workoutXp||0)+((Number(data.xp)||0)-xpBefore);
   }
-  data.current=[];await saveData();
+  data.current=[];
+  const beforeBonus=Number(data.xp)||0;
+  // The result screen shows these rewards together, without overlapping toasts.
+  if(completedWorkoutLog)checkMilestones(false,false);
+  const bonus=Math.max(0,(Number(data.xp)||0)-beforeBonus);
+  await saveData();
   if(state!==workout)return;
   Promise.resolve(ForgeSocial.syncProgress()).catch(()=>{});
-  checkMilestones();
   releaseWakeLock();
-  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   
   show('complete');
   document.getElementById("completeText").textContent=`${finishedDay.name} · ${finishedDay.focus}`;
   document.getElementById('workoutEffort').value=5;document.getElementById('workoutEffortValue').textContent='5 / 10';
-  document.getElementById("completeStats").innerHTML=`<div class="stat"><b>${state.setsDone}</b><span>Sätze</span></div><div class="stat"><b>${Math.round(mins)}</b><span>Minuten</span></div><div class="stat"><b>+${Math.max(0,Math.round(state.workoutXp||0))}</b><span>XP</span></div>`;
+  document.getElementById("completeStats").innerHTML=`<div class="stat"><b>${state.setsDone}</b><span>${state.setsDone===1?"Satz":"Sätze"}</span></div><div class="stat"><b>${Math.round(mins)}</b><span>${Math.round(mins)===1?"Minute":"Minuten"}</span></div><div class="stat"><b>+${Math.max(0,Math.round(state.workoutXp||0))}</b><span>XP</span></div>`;
   globalThis.ForgeExperience?.renderCompletion(completedWorkoutLog);
+  globalThis.ForgeFinish?.present(completedWorkoutLog,state,bonus);
   state.day=null;state.finishing=false;
   
   setTimeout(renderSummaryChart, 100);
@@ -339,6 +394,5 @@ async function updateWorkoutEffort(){
 
 function saveAndExit(){
   if(!state.day)return;
-  const phase=document.getElementById('warmupPhase').classList.contains('hidden')?'lifting':'warmup';
-  const captureInputs=!state.timerEndsAt;clearInterval(state.interval);state.timerEndsAt=0;clearExerciseTimer();snapshotWorkout(phase,captureInputs);state.day=null;releaseWakeLock();showHome();toast(I18n.translate('Training gespeichert.'));
+  saveLivePhase(true);clearInterval(state.interval);state.timerEndsAt=0;clearExerciseTimer();state.day=null;releaseWakeLock();showHome();toast(I18n.translate('Training gespeichert.'));
 }
