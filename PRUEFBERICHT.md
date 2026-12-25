@@ -1,4 +1,8 @@
-# FORGE 2.0.0 · Release-Prüfung vom 25. Dezember 2026
+# FORGE 2.0.1 · Prüfung der Anmeldung vom 26. Dezember 2026
+
+Die Supabase-Instanz ist ACTIVE_HEALTHY. Health- und Settings-Endpunkte antworten mit HTTP 200; der Token-Endpunkt antwortet mit HTTP 400 und `invalid_credentials` bei bewusst ungültigen Testdaten. Die Demo-CSP blockierte im Produktionsbrowser alle externen Netzwerkverbindungen. `connect-src` erlaubt jetzt ausschließlich die eigene Herkunft und den konfigurierten HTTPS-Supabase-Endpunkt. Ein Regressionstest prüft diese Übereinstimmung. Konten, Datenbank, API-Schlüssel und lokale Speicherschlüssel bleiben unverändert.
+
+## FORGE 2.0.0 · Release-Prüfung vom 25. Dezember 2026
 
 Die getestete lokale Oberfläche wurde mit dem Produktionsstand 1.16.0 zusammengeführt. Die bestehenden Konto-, Synchronisierungs- und Installationswege sowie die bisherigen Speicherschlüssel bleiben erhalten. Die Testdaten befinden sich ausschließlich im Testordner und werden nicht ausgeliefert.
 

@@ -46,12 +46,12 @@ test('maximum shortcut fills the upper target and completes the set',async()=>{
 
 test('release version is consistent in app metadata',()=>{
   const root=path.join(__dirname,'..'),pkg=require('../package.json'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),utils=fs.readFileSync(path.join(root,'js/utils.js'),'utf8');
-  assert.equal(pkg.version,'2.0.0');assert.match(html,/FORGE 2\.0\.0/);assert.match(utils,/Version 2\.0\.0/);
+  assert.equal(pkg.version,'2.0.1');assert.match(html,/FORGE 2\.0\.1/);assert.match(utils,/Version 2\.0\.1/);
 });
 
 test('release notes only show the latest three updates and summarize maintenance releases',()=>{
   const utils=fs.readFileSync(path.join(__dirname,'../js/utils.js'),'utf8');
-  assert.match(utils,/v2\.0\.0[\s\S]*v1\.16\.0[\s\S]*v1\.15\.0/);
+  assert.match(utils,/v2\.0\.1[\s\S]*v2\.0\.0[\s\S]*v1\.16\.0/);
   assert.doesNotMatch(utils,/v1\.9\.0/);
 });
 

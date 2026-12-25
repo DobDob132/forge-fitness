@@ -22,3 +22,14 @@ test('production uses the original session, guest and account storage keys',()=>
  assert.doesNotMatch(cloud,/ForgeDemo|FORGE_CONFIG.demo/);
  assert.match(read('js/journey.js'),/forgeIntro2:seen:/);
 });
+test('production CSP permits the configured Supabase API without opening arbitrary external connections',()=>{
+ const html=read('index.html'),config=read('js/config.js');
+ const url=config.match(/supabaseUrl:\s*'([^']+)'/)[1];
+ const csp=html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)[1];
+ const directives=Object.fromEntries(csp.split(';').map(d=>d.trim().split(/\s+/)).map(([name,...sources])=>[name,sources]));
+ assert.deepEqual(directives['connect-src'],["'self'",new URL(url).origin]);
+ assert.equal(new URL(url).protocol,'https:');
+ assert.deepEqual(directives['object-src'],["'none'"]);
+ assert.deepEqual(directives['form-action'],["'none'"]);
+ assert.deepEqual(directives['default-src'],["'self'"]);
+});
