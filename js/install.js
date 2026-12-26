@@ -24,6 +24,8 @@
  document.getElementById('installDone').onclick=close;
  document.getElementById('installCopyLink').onclick=async()=>{try{await navigator.clipboard.writeText(installUrl);toast('FORGE-Link kopiert. Öffne ihn jetzt im normalen Browser.');}catch{help();toast('Kopiere den angezeigten FORGE-Link.');}};
  window.addEventListener('appinstalled',()=>{prompt=null;close();toast('FORGE wurde installiert.');});
+ const authReload=document.getElementById('authReload');
+ if(authReload)authReload.onclick=()=>location.reload();
  if('serviceWorker' in navigator && location.protocol!=='file:'){
   if(navigator.serviceWorker.controller){
    const notice=document.createElement('div'),message=document.createElement('span'),update=document.createElement('button'),workout=document.getElementById('workout');
@@ -33,13 +35,25 @@
     const words=lang==='en'?['A new version is ready.','Update after your workout.','Update now']:lang==='el'?['Υπάρχει νέα έκδοση.','Ενημέρωσε μετά την προπόνηση.','Ενημέρωση τώρα']:['Eine neue Version ist verfügbar.','Nach dem Training aktualisieren.','Jetzt aktualisieren'];
     message.textContent=active?words[1]:words[0];update.textContent=words[2];update.disabled=active;
    };
-   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!notice.isConnected)document.body.append(notice);renderNotice();});
+   navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    const gate=document.getElementById('accountGate'),email=document.getElementById('authEmail'),password=document.getElementById('authPassword'),name=document.getElementById('authName'),submit=document.getElementById('authSubmit');
+    // At an empty sign-in screen there is nothing to lose. Never reload while entering credentials or training.
+    if(gate&&!gate.classList.contains('hidden')&&workout.classList.contains('hidden')&&!email?.value&&!password?.value&&!name?.value&&!submit?.disabled){location.reload();return;}
+    if(!notice.isConnected)document.body.append(notice);renderNotice();
+   });
    new MutationObserver(()=>{if(notice.isConnected)renderNotice();}).observe(workout,{attributes:true,attributeFilter:['class']});
    window.addEventListener('forge-language-change',()=>{if(notice.isConnected)renderNotice();});
    update.onclick=()=>location.reload();
   }
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
-   const check=()=>registration.update().catch(()=>{});check();window.addEventListener('focus',check);window.setInterval?.(check,60*60*1000);
+   let lastCheck=0,checking=false;
+   const check=()=>{
+    if(checking||navigator.onLine===false||Date.now()-lastCheck<10000)return;
+    checking=true;lastCheck=Date.now();registration.update().catch(()=>{}).finally(()=>{checking=false;});
+   };
+   check();window.addEventListener('focus',check);window.addEventListener('online',check);
+   document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+   window.setInterval?.(check,5*60*1000);
   }).catch(()=>{});
  }
 })();

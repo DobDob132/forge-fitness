@@ -2,6 +2,15 @@ const ForgeCloud = (() => {
   const $ = id => document.getElementById(id);
   let client, user = null, version = 0, ready = false, syncing = false;
   let syncTimer, generation = 0, connecting = null, conflict = null;
+  let sessionRetry = false, recovering = null;
+  const isConnectionError = error => /fetch|network|offline|timeout|abort|connection/i.test(error?.message || String(error)) || [502,503,504].includes(error?.status);
+  function timedFetch(url, options = {}) {
+    if(options.signal) return fetch(url,options);
+    if(typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return fetch(url,{...options,signal:AbortSignal.timeout(25000)});
+    if(typeof AbortController === 'undefined') return fetch(url,options);
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+    return Promise.resolve().then(()=>fetch(url,{...options,signal:controller.signal})).finally(()=>clearTimeout(timeout));
+  }
   const status = message => { $('cloudStatus').textContent = message; };
   function message(text, error = false) {
     $('accountMessage').textContent = text;
@@ -17,7 +26,7 @@ const ForgeCloud = (() => {
     if (/token.*expired|invalid.*token|token.*invalid/i.test(raw)) return 'Der Code ist falsch oder abgelaufen. Bitte fordere einen neuen Code an.';
     if (/rate|too many/i.test(raw)) return 'Zu viele Versuche. Bitte warte etwas und versuche es erneut.';
     if (/email.*not.*authorized|sending confirmation email|sending recovery email/i.test(raw)) return 'Der Mailversand ist noch nicht eingerichtet. Bitte informiere den App-Betreiber.';
-    if (/fetch|network|offline|timeout/i.test(raw)) return 'Keine Verbindung. Deine lokal gespeicherten Trainingsdaten bleiben erhalten.';
+    if (isConnectionError(error)) return 'Keine Verbindung. Deine lokal gespeicherten Trainingsdaten bleiben erhalten.';
     return raw;
   }
   function defaults() {
@@ -148,7 +157,7 @@ const ForgeCloud = (() => {
     connection.promise=(async()=>{
       const epoch=++generation;
       clearTimeout(syncTimer);syncing=false;
-      user=session.user;ForgeStore.select(user.id);ready=false;version=0;conflict=null;
+      user=session.user;ForgeStore.select(user.id);ready=false;version=0;conflict=null;sessionRetry=false;
       $('syncConflict').classList.add('hidden');
       gate(true);message('Deine Trainingsdaten werden geladen …');
       const cached=readCached(user.id);
@@ -172,7 +181,7 @@ const ForgeCloud = (() => {
       } catch(error){
         if(epoch!==generation)return;
         if(cached){version=cached.version;renderData(cached.payload);ready=true;gate(false);status('Offline · lokaler Kontostand');}
-        else {ready=false;message(explain(error)+' Bitte erneut anmelden oder lokal fortfahren.',true);}
+        else {ready=false;sessionRetry=isConnectionError(error);message(explain(error)+' Bitte erneut anmelden oder lokal fortfahren.',true);}
       }
       $('accountEmail').textContent=user?.email || '';
       $('accountSignedIn').classList.toggle('hidden',!ready);
@@ -180,12 +189,30 @@ const ForgeCloud = (() => {
     })().finally(()=>{if(connecting===connection)connecting=null;});
     return connection.promise;
   }
+  // Recover an interrupted session load after the mobile app resumes or changes networks.
+  // Do not re-submit passwords, retry rejected credentials, or reopen a deliberately chosen guest profile.
+  function reconnect(){
+    if(ready)return syncNow();
+    if(!sessionRetry||recovering||connecting||!navigator.onLine||$('authSubmit').disabled)return Promise.resolve(false);
+    const epoch=generation;
+    const attempt=(async()=>{
+      try{
+        const result=await client.auth.getSession();
+        if(epoch!==generation||!sessionRetry)return false;
+        if(result.error)throw result.error;
+        if(!result.data.session){sessionRetry=false;return false;}
+        await connect(result.data.session);return ready;
+      }catch(error){if(epoch===generation){sessionRetry=isConnectionError(error);message(explain(error),true);}return false;}
+    })();
+    recovering=attempt;
+    return attempt.finally(()=>{if(recovering===attempt)recovering=null;});
+  }
   async function guest() {
     if(user) {
       if(!confirm('Vom Konto abmelden und nur die lokalen Gastdaten öffnen?'))return;
       await logout();return;
     }
-    generation++;ForgeStore.select(null);ready=true;conflict=null;
+    generation++;ForgeStore.select(null);ready=true;conflict=null;sessionRetry=false;
     renderData(guestPayload());gate(false);status('Nur auf diesem Gerät');
     const warning=ForgeStore.warning();if(warning)toast(warning);
     globalThis.ForgeTour?.firstVisit();
@@ -198,7 +225,7 @@ const ForgeCloud = (() => {
     const result=await client.auth.signOut({scope:'local'});
     if(result.error){message(explain(result.error),true);return;}
     if(user&&epoch!==generation)return;
-    generation++;clearTimeout(syncTimer);ready=false;syncing=false;connecting=null;
+    generation++;clearTimeout(syncTimer);ready=false;syncing=false;connecting=null;sessionRetry=false;
     user=null;ForgeStore.select(null);conflict=null;
     renderData(guestPayload());gate(true);mode('login');
     $('accountSignedIn').classList.add('hidden');status('Abgemeldet');
@@ -219,7 +246,7 @@ const ForgeCloud = (() => {
     message('');
   }
   async function submit(event) {
-    event.preventDefault();$('authSubmit').disabled=true;
+    event.preventDefault();if($('authSubmit').disabled)return; $('authSubmit').disabled=true;sessionRetry=false;
     const email=$('authEmail').value.trim(),password=$('authPassword').value,name=$('authMode').value;
     try {
       if(!email||!password)throw Error('Bitte gib E-Mail-Adresse und Passwort ein.');
@@ -333,7 +360,7 @@ const ForgeCloud = (() => {
   }
   async function friendMilestones(){if(!user||!ready)return[];const epoch=generation;const response=await client.rpc('forge_friend_milestones');if(epoch!==generation)throw Error('Das Konto wurde gewechselt.');if(response.error)throw response.error;return response.data||[];}
   async function boot() {
-    client=forgeSupabase.createClient(FORGE_CONFIG.supabaseUrl,FORGE_CONFIG.supabaseKey,{auth:{storageKey:'forgeAuth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:(url,options={})=>fetch(url,{...options,signal:options.signal || AbortSignal.timeout(15000)})}});
+    client=forgeSupabase.createClient(FORGE_CONFIG.supabaseUrl,FORGE_CONFIG.supabaseKey,{auth:{storageKey:'forgeAuth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:timedFetch}});
     $('authForm').addEventListener('submit',submit);
     document.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>mode(b.dataset.authMode)));
     $('guestButton').onclick=guest;$('accountButton').onclick=open;
@@ -348,19 +375,25 @@ const ForgeCloud = (() => {
     $('copyFriendCode').onclick=async()=>{try{await navigator.clipboard.writeText($('friendCode').textContent);toast('Freundescode kopiert.');}catch{toast('Halte den Code gedrückt, um ihn zu kopieren.');}};
     ForgeSocial.init();
     client.auth.onAuthStateChange((event,session)=>{
-      if(event==='SIGNED_OUT'&&user){gate(true);const epoch=++generation;clearTimeout(syncTimer);syncing=false;user=null;ready=false;conflict=null;ForgeStore.select(null);setTimeout(()=>{if(epoch!==generation)return;renderData(guestPayload());gate(true);mode('login');message('Sitzung beendet. Melde dich erneut an.');},0);}
-      if(event==='SIGNED_IN'&&session&&session.user.id!==user?.id){const epoch=generation;setTimeout(()=>{if(epoch===generation)connect(session);},0);}
+      if(event==='SIGNED_OUT'&&user){gate(true);const epoch=++generation;clearTimeout(syncTimer);syncing=false;user=null;ready=false;conflict=null;sessionRetry=false;ForgeStore.select(null);setTimeout(()=>{if(epoch!==generation)return;renderData(guestPayload());gate(true);mode('login');message('Sitzung beendet. Melde dich erneut an.');},0);}
+      if(event==='SIGNED_IN'&&session&&session.user.id!==user?.id){
+        if(ready&&!user&&!$('authSubmit').disabled)return;
+        const epoch=generation;setTimeout(()=>{if(epoch===generation)connect(session);},0);
+      }
     });
+    const bootEpoch=generation;
     try{
       const r=await client.auth.getSession();if(r.error)throw r.error;
-      if(r.data.session)await connect(r.data.session);
-      else{mode('login');gate(true);status('Lokal · ohne Konto');}
-    }catch(error){gate(true);message(explain(error),true);}
-    window.addEventListener('online',()=>syncNow());
+      if(bootEpoch===generation){
+        if(r.data.session)await connect(r.data.session);
+        else{mode('login');gate(true);status('Lokal · ohne Konto');}
+      }
+    }catch(error){if(bootEpoch===generation){sessionRetry=isConnectionError(error);gate(true);message(explain(error),true);}}
+    window.addEventListener('online',reconnect);
     window.addEventListener('offline',()=>status(user?'Offline · lokal gespeichert':'Nur auf diesem Gerät'));
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow();});
-    window.addEventListener('focus',()=>syncNow());
-    setInterval(()=>{if(document.visibilityState==='visible')syncNow();else flush();},60000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reconnect();});
+    window.addEventListener('focus',reconnect);
+    setInterval(()=>{if(document.visibilityState==='visible')reconnect();else flush();},60000);
   }
   return {boot,save,flush,syncNow,open,guest,logout,importPayload,reset,normalize,defaults,resolveConflict,social,publicPlans,friendMilestones,refreshFriends:async()=>{await profile();await friends();},isSignedIn:()=>!!user&&ready,
     diagnostics:()=>({userId:user?.id || null,ready,version,syncing:!!syncing,conflict:!!conflict})};

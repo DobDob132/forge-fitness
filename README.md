@@ -65,6 +65,11 @@ Sanfte Einblendungen, animierte Fortschrittsanzeigen und Rückmeldungen auf Scha
 - Gewichte lassen sich in den Einstellungen zwischen kg und lb umschalten. Gespeichert wird intern weiterhin in kg, damit beim Wechsel keine Trainingsdaten verfälscht werden.
 - Auf Handys bleibt die Hauptnavigation erreichbar am unteren Bildschirmrand.
 
+## Version 2.0.2
+
+- Die installierte App prüft beim Wiederöffnen und bei erneuter Internetverbindung auf Updates. Ein leerer Anmeldebildschirm wird nach einem Update automatisch neu geladen; laufende Trainings und eingegebene Anmeldedaten bleiben ungestört. Über App neu laden kann der Anmeldebildschirm manuell aktualisiert werden.
+- Unterbrochene Kontositzungen werden bei erneuter Verbindung wieder geladen, ohne Passwörter automatisch erneut zu senden. Ältere Browser ohne `AbortSignal.timeout` werden unterstützt. Die bestehenden Konto- und Speicherschlüssel bleiben unverändert.
+
 ## Version 2.0.1
 
 - Die Sicherheitsrichtlinie lässt HTTPS-Verbindungen zur eigenen Supabase-Instanz wieder zu. Anmeldung und Cloud-Synchronisierung werden nicht mehr durch die Demo-Richtlinie blockiert. Bestehende Konten und lokale Daten bleiben erhalten.

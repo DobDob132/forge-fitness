@@ -86,9 +86,9 @@ test('install prompt can be dismissed and the next click shows usable instructio
 
 test('update notice blocks reload during a workout',()=>{
   const workerEvents={};
-  let active=false,reloads=0,notice,observeChange;
+  let active=false,reloads=0,notice,observeChange,gateVisible=false;
   const workout={classList:{contains:()=>!active}};
-  const elements={installModal:{style:{}},installSteps:{},installClose:{},installDone:{},installCopyLink:{},workout};
+  const elements={installModal:{style:{}},installSteps:{},installClose:{},installDone:{},installCopyLink:{},workout,accountGate:{classList:{contains:()=>!gateVisible}},authEmail:{value:''},authPassword:{value:''},authName:{value:''},authSubmit:{disabled:false},authReload:{}};
   const serviceWorker={controller:{},addEventListener:(name,handler)=>{workerEvents[name]=handler;},register:async()=>({update:async()=>{}})};
   const navigator={serviceWorker};
   const window={navigator,matchMedia:()=>({matches:false}),addEventListener:()=>{}};
@@ -109,6 +109,13 @@ test('update notice blocks reload during a workout',()=>{
   active=false;observeChange();
   notice.children[1].onclick();
   assert.equal(reloads,1);
+  gateVisible=true;elements.authEmail.value='typed@example.test';workerEvents.controllerchange();
+  assert.equal(reloads,1,'must not discard a typed email');
+  elements.authEmail.value='';elements.authSubmit.disabled=true;workerEvents.controllerchange();
+  assert.equal(reloads,1,'must not interrupt sign-in');
+  elements.authSubmit.disabled=false;workerEvents.controllerchange();
+  assert.equal(reloads,2,'empty sign-in screen safely reloads after worker update');
+  elements.authReload.onclick();assert.equal(reloads,3,'manual reload remains available');
 });
 
 test('service worker fetches current page before using the offline copy',async()=>{

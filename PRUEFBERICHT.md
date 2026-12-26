@@ -1,4 +1,8 @@
-# FORGE 2.0.1 · Prüfung der Anmeldung vom 26. Dezember 2026
+# FORGE 2.0.2 · Prüfung der mobilen Anmeldung vom 26. Dezember 2026
+
+Supabase ist aktiv und der Auth-Health-Endpunkt antwortet mit HTTP 200. Die Live-Version 2.0.1 enthält die korrekte CSP; die Serverprotokolle zeigen erfolgreiche Token- und Datensynchronisierungs-Anfragen. Der gemeldete Verbindungsfehler der installierten Handy-App war serverseitig nicht reproduzierbar. Die neue Version verbessert die Update-Erkennung beim Wiederöffnen, den manuellen Reload sowie die Wiederaufnahme einer vorübergehend unterbrochenen Sitzung. Die Tests schützen laufende Trainings, Eingaben, Gastprofile und bestehende Konten. Ein tatsächlicher Test auf dem betroffenen Smartphone steht aus.
+
+## FORGE 2.0.1 · Prüfung der Anmeldung vom 26. Dezember 2026
 
 Die Supabase-Instanz ist ACTIVE_HEALTHY. Health- und Settings-Endpunkte antworten mit HTTP 200; der Token-Endpunkt antwortet mit HTTP 400 und `invalid_credentials` bei bewusst ungültigen Testdaten. Die Demo-CSP blockierte im Produktionsbrowser alle externen Netzwerkverbindungen. `connect-src` erlaubt jetzt ausschließlich die eigene Herkunft und den konfigurierten HTTPS-Supabase-Endpunkt. Ein Regressionstest prüft diese Übereinstimmung. Konten, Datenbank, API-Schlüssel und lokale Speicherschlüssel bleiben unverändert.
 

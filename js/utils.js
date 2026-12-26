@@ -18,9 +18,14 @@ function normalizeShortcutKey(value,fallback){const key=String(value||'').trim()
 function showInfoModal(title, text){ document.getElementById('infoTitle').textContent=title; document.getElementById('infoText').innerHTML=text; document.getElementById('infoModal').style.display='flex'; }
 const releaseNotes={
   "de": {
-    "label": "FORGE 2.0.1 · Updateinfos",
-    "title": "FORGE · Version 2.0.1",
+    "label": "FORGE 2.0.2 · Updateinfos",
+    "title": "FORGE · Version 2.0.2",
     "updates": [
+      [
+        "v2.0.2 · 26.12.2026",
+        "Stabilere Anmeldung auf dem Handy",
+        "FORGE prüft App-Updates beim Öffnen und bei einer wiederhergestellten Internetverbindung. Eine unterbrochene Kontositzung kann erneut verbunden werden. Der Anmeldebildschirm zeigt die Version und bietet App neu laden, ohne Daten zu löschen."
+      ],
       [
         "v2.0.1 · 26.12.2026",
         "Anmeldung wieder möglich",
@@ -30,18 +35,18 @@ const releaseNotes={
         "v2.0.0 · 25.12.2026",
         "FORGE 2.0",
         "Der neue Trainingsmodus übernimmt Gewicht und Wiederholungen automatisch. Passe sie mit den Pfeilen an, nutze flüssige Pausentimer und öffne Übungsvideos, Tipps und Notizen über die Übungsinfo. Sortiere Übungen per Ziehen, klappe Tage und Historie auf und korrigiere oder ergänze Einheiten im Verlauf. Die Einführung und der animierte Trainingsabschluss begleiten dich. Deine Pläne und Kontodaten bleiben erhalten."
-      ],
-      [
-        "v1.16.0 · 17.12.2026",
-        "Deine Woche direkt im Griff",
-        "Tippe auf einen Wochentag, um ihn direkt anzusehen oder zu bearbeiten. Beim Training zeigen größere Bedienelemente und dein letzter vergleichbarer Satz, wo du weitermachst. Gewicht und Ergebnis kannst du übernehmen und vor dem Speichern anpassen. Pausen, Rückgängig und der Verlauf sind verlässlicher. Die Sicherung vor einem Import oder Zurücksetzen kannst du herunterladen."
       ]
     ]
   },
   "en": {
-    "label": "FORGE 2.0.1 · Update info",
-    "title": "FORGE · Version 2.0.1",
+    "label": "FORGE 2.0.2 · Update info",
+    "title": "FORGE · Version 2.0.2",
     "updates": [
+      [
+        "v2.0.2 · 26 Dec 2026",
+        "More reliable mobile sign-in",
+        "FORGE checks for updates on resume and when the internet connection returns. It can recover an interrupted account session. The sign-in screen shows the version and lets you reload without deleting data."
+      ],
       [
         "v2.0.1 · 26 Dec 2026",
         "Sign-in connection restored",
@@ -51,18 +56,18 @@ const releaseNotes={
         "v2.0.0 · 25 Dec 2026",
         "FORGE 2.0",
         "The new workout mode prefills weight and reps. Adjust with the arrows, enjoy smooth rest timers, and open exercise demonstrations, tips and notes via exercise info. Drag to reorder exercises, expand days and history, and edit or add workouts. A guided introduction and animated workout summary accompany you. Your plans and account data are preserved."
-      ],
-      [
-        "v1.16.0 · 17 Dec 2026",
-        "Your week, one tap away",
-        "Tap a weekday to jump straight to its workout or edit it. Bigger controls and your last comparable set make training easier to pick up. You can reuse the weight and result and edit them before saving. Rest timers, undo and workout history are more reliable, and you can download the backup saved before an import or reset."
       ]
     ]
   },
   "el": {
-    "label": "FORGE 2.0.1 · Πληροφορίες ενημέρωσης",
-    "title": "FORGE · Έκδοση 2.0.1",
+    "label": "FORGE 2.0.2 · Πληροφορίες ενημέρωσης",
+    "title": "FORGE · Έκδοση 2.0.2",
     "updates": [
+      [
+        "v2.0.2 · 26.12.2026",
+        "Πιο αξιόπιστη σύνδεση στο κινητό",
+        "Το FORGE ελέγχει για ενημερώσεις κατά την επιστροφή στην εφαρμογή και όταν επανέρχεται το δίκτυο. Μπορεί να αποκαταστήσει μια διακοπείσα συνεδρία. Η οθόνη σύνδεσης δείχνει την έκδοση και επιτρέπει επαναφόρτωση χωρίς διαγραφή δεδομένων."
+      ],
       [
         "v2.0.1 · 26.12.2026",
         "Αποκατάσταση σύνδεσης",
@@ -72,17 +77,12 @@ const releaseNotes={
         "v2.0.0 · 25.12.2026",
         "FORGE 2.0",
         "Η νέα λειτουργία προπόνησης συμπληρώνει αυτόματα το βάρος και τις επαναλήψεις. Ρύθμισέ τα με τα βέλη, χρησιμοποίησε ομαλά χρονόμετρα διαλειμμάτων και δες επιδείξεις ασκήσεων, συμβουλές και σημειώσεις. Άλλαξε τη σειρά των ασκήσεων με σύρσιμο, άνοιξε ημέρες και ιστορικό και διόρθωσε ή πρόσθεσε προπονήσεις. Η εισαγωγή και η κινούμενη σύνοψη σε συνοδεύουν. Τα πλάνα και τα δεδομένα του λογαριασμού σου διατηρούνται."
-      ],
-      [
-        "v1.16.0 · 17.12.2026",
-        "Η εβδομάδα σου με ένα πάτημα",
-        "Πάτησε μια ημέρα για να δεις ή να επεξεργαστείς την προπόνησή της. Τα μεγαλύτερα κουμπιά διευκολύνουν την καταγραφή. Μπορείς να χρησιμοποιήσεις το βάρος και το αποτέλεσμα από το τελευταίο αντίστοιχο σετ και να τα αλλάξεις πριν από την αποθήκευση. Βελτιώθηκαν τα διαλείμματα, η αναίρεση και το ιστορικό. Μπορείς επίσης να κατεβάσεις το αντίγραφο ασφαλείας πριν από την τελευταία εισαγωγή ή επαναφορά."
       ]
     ]
   }
 };
 function releaseNotesLocale(){const language=I18n.language();return releaseNotes[language]||releaseNotes.de;}
-function updateReleaseNotesLabel(){const button=document.querySelector('.settings-version-badge');if(button)button.textContent=releaseNotesLocale().label;const version=document.querySelector('.version-card strong');if(version)version.textContent='FORGE 2.0.1';}
+function updateReleaseNotesLabel(){const button=document.querySelector('.settings-version-badge');if(button)button.textContent=releaseNotesLocale().label;const version=document.querySelector('.version-card strong');if(version)version.textContent='FORGE 2.0.2';}
 function openReleaseNotes(){const notes=releaseNotesLocale();const items=notes.updates.map(([version,title,text])=>`<article class="release-note"><div class="release-note-version">${version}</div><b>${title}</b><p>${text}</p></article>`).join('');showInfoModal(notes.title,`<div class="release-notes">${items}</div>`);}
 window.addEventListener('forge-language-change',updateReleaseNotesLabel);setTimeout(updateReleaseNotesLabel,0);
 function weightUnit(){return data.settings.unit==='lb'?'lb':'kg'}
